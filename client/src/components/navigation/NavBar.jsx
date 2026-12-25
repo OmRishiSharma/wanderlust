@@ -36,6 +36,8 @@ export default function NavBar() {
                     {user ? (
                         <>
                             <NavLink to={PATHS.dashboard}>Dashboard</NavLink>
+                            <NavLink to={PATHS.profile}>Profile</NavLink>
+                            {user.role === "admin" && <NavLink to={PATHS.admin}>Admin</NavLink>}
                             <Button variant="ghost" onClick={signOut}>
                                 Log out
                             </Button>

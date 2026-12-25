@@ -53,6 +53,7 @@ docs/                   audit and contributor guide
 | reviews | Live | model, service, ownership guard |
 | web | Live | privacy, terms, health, robots, sitemap |
 | destinations | Model, service, JSON API | ratings are aggregated from stay reviews by country |
+| account, admin | Service, JSON API | account acts only on the signed-in user; admin routes require the role |
 | trips, itinerary, expenses, community | Model only | routes and services arrive with their phases |
 | ai | Not started | Phase 7 |
 

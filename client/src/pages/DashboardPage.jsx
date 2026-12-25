@@ -3,6 +3,7 @@ import EmptyState from "../components/ui/EmptyState.jsx";
 import LoadError from "../components/ui/LoadError.jsx";
 import Skeleton from "../components/ui/Skeleton.jsx";
 import { PATHS } from "../constants/paths.js";
+import VerifyBanner from "../features/auth/VerifyBanner.jsx";
 import { useAuth } from "../features/auth/authContext.js";
 import SpendingChart from "../features/budget/SpendingChart.jsx";
 import DestinationCard from "../features/destinations/DestinationCard.jsx";
@@ -38,13 +39,14 @@ export default function DashboardPage() {
                         </a>
                     </li>
                     <li>
-                        <a className="chip" href="/profile">
-                            Profile settings
-                        </a>
+                        <Link className="chip" to={PATHS.profile}>
+                            Edit profile
+                        </Link>
                     </li>
                 </ul>
             </header>
 
+            <VerifyBanner />
             {error && <LoadError error={error} onRetry={reload} />}
             {loading && !data && <Skeleton variant="block" count={2} label="Loading your dashboard" />}
             {data && <Overview data={data} />}
@@ -52,7 +54,7 @@ export default function DashboardPage() {
     );
 }
 
-function Overview({ data: { upcoming, savedDestinations, savedStays, activity, spending } }) {
+function Overview({ data: { upcoming, savedDestinations, savedStays, activity, spending, recommended = [] } }) {
     const sixMonths = spending.months.reduce((sum, m) => sum + m.total, 0);
     return (
         <>
@@ -139,6 +141,20 @@ function Overview({ data: { upcoming, savedDestinations, savedStays, activity, s
                         </>
                     )}
                 </section>
+
+                {recommended.length > 0 && (
+                    <section className="panel wide" aria-labelledby="recommended">
+                        <h2 id="recommended">Picked for you</h2>
+                        <p className="muted small">Based on your travel preferences.</p>
+                        <ul className="grid">
+                            {recommended.map((d) => (
+                                <li key={d.slug}>
+                                    <DestinationCard destination={d} />
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
 
                 <section className="panel wide" aria-labelledby="activity">
                     <h2 id="activity">Recent activity</h2>

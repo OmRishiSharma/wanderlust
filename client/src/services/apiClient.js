@@ -14,6 +14,7 @@ export class ApiError extends Error {
 }
 
 async function send(method, path, body, token) {
+    const isForm = body instanceof FormData; // file uploads: the browser sets the content type
     let res;
     try {
         res = await fetch(BASE + path, {
@@ -21,10 +22,10 @@ async function send(method, path, body, token) {
             credentials: "same-origin",
             headers: {
                 accept: "application/json",
-                ...(body !== undefined && { "content-type": "application/json" }),
+                ...(body !== undefined && !isForm && { "content-type": "application/json" }),
                 ...(token && { "x-csrf-token": token }),
             },
-            body: body === undefined ? undefined : JSON.stringify(body),
+            body: body === undefined || isForm ? body : JSON.stringify(body),
         });
     } catch {
         throw new ApiError(0, { message: "Can't reach the server. Check your connection." });

@@ -544,3 +544,129 @@ td {
     margin: 0;
     font: 600 var(--fs-xl) var(--font-display);
 }
+
+/* Account and admin ----------------------------------------------------------- */
+.page > .panel,
+.page > form > .panel {
+    margin-bottom: var(--s-4);
+}
+.panel.narrow {
+    max-width: 34rem;
+}
+.form-grid {
+    display: grid;
+    gap: 0 var(--s-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+textarea.input {
+    resize: vertical;
+}
+fieldset {
+    margin: 0 0 var(--s-4);
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+legend {
+    margin-bottom: var(--s-2);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+}
+.check {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin-bottom: var(--s-4);
+    min-height: 2rem;
+}
+.check input {
+    width: 1.15rem;
+    height: 1.15rem;
+    accent-color: var(--brand);
+}
+.form-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-3);
+    margin: var(--s-4) 0 0;
+}
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4);
+    margin-bottom: var(--s-4);
+    border-bottom: 1px solid var(--border);
+}
+.tabs a {
+    padding: var(--s-2) 0;
+    color: var(--muted);
+    font-weight: 600;
+    text-decoration: none;
+}
+.tabs a.active {
+    color: var(--text);
+    box-shadow: 0 2px 0 var(--coral);
+}
+.photo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-5);
+}
+.avatar {
+    display: grid;
+    place-items: center;
+    width: 6rem;
+    height: 6rem;
+    border-radius: var(--r-full);
+    background: var(--brand-soft);
+    font: 600 var(--fs-xl) var(--font-display);
+    object-fit: cover;
+}
+#avatar:focus-visible + label {
+    outline: 3px solid var(--coral);
+    outline-offset: 2px;
+}
+.banner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-3);
+    margin-bottom: var(--s-4);
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--brand-soft);
+}
+.banner p {
+    margin: 0;
+}
+.badge-warn {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+.timeline li > .actions {
+    align-items: center;
+}
+.stats + .chips,
+.chips + .panel {
+    margin-bottom: var(--s-4);
+}
+.timeline li > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.timeline .btn {
+    white-space: nowrap;
+}
+.timeline li {
+    align-items: center;
+}
+.timeline li > :first-child {
+    margin-right: auto;
+}
+.page > form {
+    margin-bottom: var(--s-5);
+}

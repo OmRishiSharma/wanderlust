@@ -4,6 +4,8 @@ const Review = require("../reviews/review.model");
 const { bookingsFor } = require("../bookings/bookings.service");
 const { savedFor } = require("../destinations/destinations.service");
 const { listFavourites } = require("./users.service");
+const User = require("./user.model");
+const destinations = require("../destinations/destinations.service");
 const currency = require("../../services/currency");
 
 const MONTHS = 6;
@@ -44,13 +46,22 @@ async function activity(userId) {
         .slice(0, 5);
 }
 
+// Destinations matching the traveller's preferences that they haven't saved yet.
+async function recommend(userId) {
+    const user = await User.findById(userId).select("preferences savedDestinations").lean();
+    const { interests = [], preferredDestinations = [], dailyBudget } = user.preferences || {};
+    if (!interests.length && !preferredDestinations.length && !dailyBudget) return [];
+    return destinations.recommend({ interests, preferred: preferredDestinations, maxCost: dailyBudget, exclude: user.savedDestinations || [] });
+}
+
 async function dashboard(userId) {
-    const [{ upcoming }, saved, stays, recent, spend] = await Promise.all([
+    const [{ upcoming }, saved, stays, recent, spend, recommended] = await Promise.all([
         bookingsFor(userId),
         savedFor(userId),
         listFavourites(userId),
         activity(userId),
         spending(userId),
+        recommend(userId),
     ]);
     return {
         upcoming: upcoming
@@ -73,6 +84,7 @@ async function dashboard(userId) {
         savedStays: stays.slice(0, 4).map((l) => ({ id: String(l._id), title: l.title, location: l.location, image: l.image && l.image.url })),
         activity: recent,
         spending: spend,
+        recommended,
     };
 }
 

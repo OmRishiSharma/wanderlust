@@ -14,6 +14,7 @@ const publicUser = (u) =>
               avatarUrl: (u.avatar && u.avatar.url) || null,
               role: u.role,
               emailVerified: Boolean(u.emailVerified),
+              hasPassword: u.hasPassword !== false,
           }
         : null;
 

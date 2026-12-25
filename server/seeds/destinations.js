@@ -1,5 +1,5 @@
-// Destination guide content. Safe to run against a real database: it only adds or updates
-// destinations (matched by slug) and touches nothing else.   npm run seed:destinations
+// Destination guide content. Safe to run against a real database: it only adds the
+// destinations that are missing (matched by slug); existing ones, including admin edits, are kept.   npm run seed:destinations
 const { connect, mongoose } = require("../src/db/connection");
 const Destination = require("../src/modules/destinations/destination.model");
 
@@ -73,7 +73,7 @@ async function seedDestinations() {
             updateOne: {
                 filter: { slug: slugify(name) },
                 update: {
-                    $set: {
+                    $setOnInsert: {
                         name, country, region, tags, bestMonths, avgDailyCost, description,
                         rank: i + 1,
                         currency: "INR",
@@ -94,7 +94,7 @@ module.exports = { seedDestinations, DATA };
 if (require.main === module) {
     (async () => {
         await connect();
-        console.log(`Destination guide: ${await seedDestinations()} destinations added or updated.`);
+        console.log(`Destination guide: ${await seedDestinations()} destinations present.`);
     })()
         .catch((err) => {
             console.error(err);

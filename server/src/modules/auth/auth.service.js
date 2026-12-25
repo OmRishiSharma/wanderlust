@@ -1,7 +1,6 @@
 // Account rules: registration, Google sign-in, password reset and email verification.
 // No req/res here, so the HTML pages and the JSON API share the same behaviour.
 const crypto = require("crypto");
-const mongoose = require("mongoose");
 const User = require("../users/user.model");
 const { verifyIdToken } = require("./firebase");
 const { createToken, hash } = require("./tokens");
@@ -9,6 +8,12 @@ const { sendMail } = require("../../services/mailer");
 
 const RESET_TTL = 60 * 60 * 1000; // 1 hour
 const VERIFY_TTL = 24 * 60 * 60 * 1000; // 24 hours
+
+// Where emailed links point: the React screens when they are built, otherwise the server pages.
+let reactScreens = false;
+const useReactScreens = () => (reactScreens = true);
+const verifyPath = (token) => `${reactScreens ? "/app" : ""}/verify/${token}`;
+const resetPath = (token) => `${reactScreens ? "/app" : ""}/reset/${token}`;
 
 const randomPassword = () => crypto.randomBytes(32).toString("hex");
 
@@ -22,18 +27,6 @@ async function register({ username, email, password }) {
     } catch (err) {
         if (err.name === "UserExistsError") return { error: err.message };
         throw err;
-    }
-}
-
-// Ends every stored session of this account (sessions hold the username). Best effort.
-async function signOutEverywhere(user) {
-    try {
-        const sessions = mongoose.connection.db && mongoose.connection.db.collection("sessions");
-        if (!sessions) return;
-        const safe = user.username.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        await sessions.deleteMany({ session: { $regex: `"user":"${safe}"` } });
-    } catch {
-        /* best effort */
     }
 }
 
@@ -58,9 +51,11 @@ async function signInWithGoogle(idToken) {
             existing.verifyTokenHash = undefined;
             existing.verifyExpires = undefined;
             existing.emailVerified = true;
+            existing.hasPassword = false;
+            existing.sessionVersion += 1; // ends the previous holder's sessions
             await existing.save();
-            await signOutEverywhere(existing);
         }
+        if (existing.suspended) return { status: 403, error: "This account has been suspended." };
         return { user: existing };
     }
 
@@ -68,7 +63,7 @@ async function signInWithGoogle(idToken) {
     let username = rawName;
     let count = 1;
     while (await User.exists({ username })) username = `${rawName.slice(0, 20)}_${count++}`;
-    const user = new User({ username, email, emailVerified: true });
+    const user = new User({ username, email, emailVerified: true, hasPassword: false });
     await user.setPassword(randomPassword());
     await user.save();
     return { user };
@@ -114,8 +109,9 @@ async function resetPassword(token, password) {
     user.resetExpires = undefined;
     user.attempts = 0; // clear any lockout
     user.emailVerified = true; // they proved control of the mailbox
+    user.hasPassword = true;
+    user.sessionVersion += 1; // signs out every existing session
     await user.save();
-    await signOutEverywhere(user);
     return true;
 }
 
@@ -139,5 +135,7 @@ module.exports = {
     findByResetToken,
     resetPassword,
     verifyEmail,
-    signOutEverywhere,
+    useReactScreens,
+    verifyPath,
+    resetPath,
 };

@@ -131,4 +131,16 @@ async function savedFor(userId) {
     return docs.map((d) => card(d, stats, new Set(docs.map((x) => String(x._id)))));
 }
 
-module.exports = { SORTS, list, detail, toggleSaved, savedFor };
+// Chosen places first, then the most shared interests; a daily budget rules out dearer ones.
+async function recommend({ interests, preferred, maxCost, exclude }) {
+    const chosen = new Set(preferred.map(String));
+    const [docs, stats] = await Promise.all([Destination.find({ _id: { $nin: exclude } }).sort({ rank: 1, name: 1 }).lean(), statsByCountry()]);
+    const score = (d) => (chosen.has(String(d._id)) ? 100 : 0) + d.tags.filter((t) => interests.includes(t)).length;
+    return docs
+        .filter((d) => chosen.has(String(d._id)) || ((!maxCost || d.avgDailyCost <= maxCost) && (!interests.length || score(d) > 0)))
+        .sort((a, b) => score(b) - score(a))
+        .slice(0, 4)
+        .map((d) => card(d, stats, new Set()));
+}
+
+module.exports = { SORTS, list, detail, toggleSaved, savedFor, recommend };

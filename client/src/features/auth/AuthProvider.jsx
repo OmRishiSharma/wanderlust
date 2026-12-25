@@ -22,6 +22,6 @@ export function AuthProvider({ children }) {
     const register = useCallback(async (values) => setUser((await authApi.register(values)).user), []);
     const logout = useCallback(async () => setUser((await authApi.logout()).user), []);
 
-    const value = useMemo(() => ({ user, loading, login, register, logout }), [user, loading, login, register, logout]);
+    const value = useMemo(() => ({ user, loading, login, register, logout, setUser }), [user, loading, login, register, logout]);
     return <AuthContext value={value}>{children}</AuthContext>;
 }

@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.0.0 (in progress): Phase 4, accounts
+
+- React screens for forgot password, reset, email verification, profile and preferences, account settings and administration.
+- Profile: photo, personal details, travel style, interests, pace, budget, currency and preferred destinations. Preferences drive "Picked for you" on the dashboard and the planner's starting pace.
+- Settings: change email (re-verification, notice to the old address), change password, sign out other devices, delete account. Deletion is refused while the account hosts stays or has upcoming bookings.
+- "Keep me signed in" on login.
+- Roles: guest, user and admin, enforced on the server. Admins manage users (role, suspend, delete), destinations, stays and reviews. Make the first admin with `npm run make-admin -- <email>`.
+- Sessions now carry a version number, so a password change, reset or suspension ends older sessions with any session store.
+- `npm run seed:destinations` now only adds missing destinations, so admin edits are kept.
+- Accounts that used Google sign-in before this change count as having a password; use "Forgot password" to set one.
+
 ## v2.0.0 (in progress): Phase 3, UI/UX redesign
 
 - New design system for the React app: ink-teal, coral and sand palette in light and dark, Fraunces and Plus Jakarta Sans, spacing, radius and shadow tokens, buttons, fields, cards, modal, toasts, skeletons, responsive navigation.

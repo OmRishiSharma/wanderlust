@@ -18,6 +18,7 @@ const signupSchema = Joi.object({
 const loginSchema = Joi.object({
     username: Joi.string().trim().max(120).required(),
     password: Joi.string().max(128).required(),
+    remember: Joi.boolean().default(true),
 });
 const forgotSchema = Joi.object({ email: Joi.string().trim().email().max(120).required() });
 const resetSchema = Joi.object({ password });

@@ -7,6 +7,7 @@ import LoadError from "../components/ui/LoadError.jsx";
 import SelectField from "../components/ui/SelectField.jsx";
 import Skeleton from "../components/ui/Skeleton.jsx";
 import { destinationPath } from "../constants/paths.js";
+import { useAuth } from "../features/auth/authContext.js";
 import { buildPlan, MAX_DAYS, PACES, parsePrompt, SUGGESTIONS } from "../features/ai-assistant/planner.js";
 import MapView from "../features/maps/MapView.jsx";
 import { useFetch } from "../hooks/useFetch.js";
@@ -33,6 +34,9 @@ function answer(text, context, destinations) {
 export default function AssistantPage() {
     const [params] = useSearchParams();
     const { data, error, reload } = useFetch("/destinations");
+    const { user } = useAuth();
+    const profile = useFetch(user ? "/account/profile" : null);
+    const ready = data && !profile.loading; // a signed-in traveller's usual pace is the starting one
 
     return (
         <div className="container page assistant-page">
@@ -41,15 +45,17 @@ export default function AssistantPage() {
                 <h1>Plan a trip</h1>
             </header>
             {error && <LoadError error={error} onRetry={reload} />}
-            {!data && !error && <Skeleton variant="block" count={2} label="Loading the planner" />}
-            {data && <Workspace destinations={data.destinations} prompt={(params.get("prompt") || "").slice(0, 200)} />}
+            {!ready && !error && <Skeleton variant="block" count={2} label="Loading the planner" />}
+            {ready && (
+                <Workspace destinations={data.destinations} prompt={(params.get("prompt") || "").slice(0, 200)} pace={profile.data?.profile.preferences.pace} />
+            )}
         </div>
     );
 }
 
-function Workspace({ destinations, prompt }) {
+function Workspace({ destinations, prompt, pace }) {
     const [start] = useState(() => {
-        const empty = { slug: null, days: 3, pace: "balanced" };
+        const empty = { slug: null, days: 3, pace: pace || "balanced" };
         const hello = [{ from: "ai", text: HELLO }];
         if (!prompt) return { context: empty, messages: hello };
         const { next, reply } = answer(prompt, empty, destinations);

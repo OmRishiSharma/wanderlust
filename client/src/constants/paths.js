@@ -6,5 +6,11 @@ export const PATHS = {
     login: "/login",
     register: "/register",
     dashboard: "/dashboard",
+    profile: "/profile",
+    settings: "/settings",
+    admin: "/admin",
+    forgot: "/forgot",
+    reset: "/reset/:token",
+    verify: "/verify/:token",
 };
 export const destinationPath = (slug) => `/destinations/${encodeURIComponent(slug)}`;
