@@ -919,3 +919,124 @@ legend {
         justify-content: flex-end;
     }
 }
+
+/* WanderAI workspace --------------------------------------------------------- */
+.workspace > * {
+    min-width: 0;
+}
+@media (min-width: 64rem) {
+    .workspace {
+        grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.2fr) minmax(0, 1.1fr);
+    }
+}
+.history ul {
+    max-height: 14rem;
+    overflow-y: auto;
+    margin: var(--s-3) 0 0;
+    padding: 0;
+    list-style: none;
+}
+.history li {
+    display: flex;
+    align-items: center;
+    gap: var(--s-1);
+}
+.history-item {
+    flex: 1;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: var(--s-2);
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--fs-sm);
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.history-item[aria-current="true"] {
+    background: var(--brand-soft);
+    font-weight: 600;
+}
+.history .icon-btn {
+    border: 0;
+}
+.message {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+.message .chip {
+    display: block;
+    margin-top: var(--s-2);
+    white-space: normal;
+}
+.typing {
+    display: flex;
+    gap: 0.3rem;
+    align-self: flex-start;
+}
+.typing span[aria-hidden] {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--muted);
+    animation: blink 1s infinite alternate;
+}
+.typing span:nth-of-type(3) {
+    animation-delay: 0.2s;
+}
+.typing span:nth-of-type(4) {
+    animation-delay: 0.4s;
+}
+@keyframes blink {
+    to {
+        opacity: 0.2;
+    }
+}
+.notice-line {
+    margin-bottom: var(--s-4);
+    padding: var(--s-3) var(--s-4);
+    border-radius: var(--r-md);
+    background: var(--brand-soft);
+}
+.preview h4 {
+    margin: 0;
+    font-size: var(--fs-md);
+}
+.preview .badge {
+    margin-left: var(--s-2);
+}
+.save-trip {
+    margin-top: var(--s-4);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--border);
+}
+.scroll-x {
+    overflow-x: auto;
+}
+.data-table {
+    width: 100%;
+}
+.compare th,
+.compare td {
+    min-width: 7rem;
+    text-align: left;
+    vertical-align: top;
+}
+.checklist {
+    margin: 0 0 var(--s-3);
+}
+.checklist label {
+    display: flex;
+    gap: var(--s-2);
+    align-items: center;
+    min-height: 2rem;
+}
+
+.assistant-page > header {
+    margin-bottom: var(--s-4);
+}

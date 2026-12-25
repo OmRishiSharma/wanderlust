@@ -57,7 +57,7 @@ test("save from a card, then review a place and delete the review", async ({ pag
     await page.getByLabel("Email").fill(`${name}@example.com`);
     await page.getByLabel("Password").fill(PASSWORD);
     await page.getByRole("button", { name: "Sign up" }).click();
-    await expect(page.getByRole("heading", { name: /^Welcome/ })).toBeVisible();
+    await expect(page).toHaveURL(/\/app\/explore$/); // back where they were
 
     await page.getByRole("link", { name: "Explore", exact: true }).click();
     const heart = page.getByRole("button", { name: "Save Bali" });

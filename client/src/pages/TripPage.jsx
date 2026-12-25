@@ -124,6 +124,9 @@ function Planner({ initial }) {
                     <Button variant="ghost" onClick={() => setDialog({ kind: "trip" })}>
                         Edit trip
                     </Button>
+                    <Link className="btn btn-primary" to={`${PATHS.assistant}?trip=${trip.id}`}>
+                        Ask WanderAI
+                    </Link>
                     <Button variant="ghost" onClick={duplicate}>
                         Duplicate
                     </Button>

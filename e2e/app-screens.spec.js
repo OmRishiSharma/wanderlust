@@ -13,7 +13,6 @@ const PUBLIC = [
     ["home", "/app/", "Go somewhere that stays with you"],
     ["explore", "/app/explore", "Find your next destination"],
     ["destination", "/app/destinations/kyoto", "Kyoto"],
-    ["assistant", "/app/assistant?prompt=4%20days%20in%20Kyoto", "Plan a trip"],
 ];
 const SHOTS = process.env.SHOTS_DIR;
 
@@ -59,6 +58,7 @@ for (const theme of ["light", "dark"]) {
             for (const [name, url, heading] of PUBLIC) await visit(name, url, heading);
             await signIn(page);
             await visit("dashboard", null, /^Welcome/);
+            await visit("assistant", "/app/assistant", "Plan a trip");
             expect(problems, problems.join("\n")).toEqual([]);
         });
     }
@@ -89,16 +89,11 @@ test("search from the home page, save a destination and see it on the dashboard"
     expect(problems, problems.join("\n")).toEqual([]);
 });
 
-test("planner outlines days from a message; the mobile menu works", async ({ page }) => {
+test("the mobile menu opens WanderAI and closes itself", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 700 });
-    await page.goto("/app/");
+    await signIn(page);
     await page.getByRole("button", { name: "Menu" }).click();
     await page.getByRole("link", { name: "WanderAI", exact: true }).click();
     await expect(page.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
-
-    await page.getByLabel("Message WanderAI").fill("2 full days in Rome");
-    await page.getByRole("button", { name: "Send" }).click();
-    await expect(page.getByRole("log")).toContainText("Here is a 2-day full outline for Rome.");
-    await expect(page.getByRole("button", { name: "Day 2" })).toBeVisible();
-    await expect(page.getByLabel("Destination")).toHaveValue("rome");
+    await expect(page.getByRole("heading", { level: 1, name: "Plan a trip" })).toBeVisible();
 });

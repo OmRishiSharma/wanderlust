@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.0.0 (in progress): Phase 7, WanderAI
+
+- A workspace with conversation history, suggested prompts, typing indicator, preview panel and saving a plan as a trip.
+- Destination suggestions, day-wise trip plans, budget estimates, packing lists, travel questions, changes to saved trips and destination comparisons.
+- Google Gemini with JSON-schema output, validated again on the server. The model only proposes: nothing is saved or changed until you press Save or Apply, and a suggestion made before you edited those days is refused.
+- Limits per traveller and for the whole site, rate limiting, timeouts, retries, prompt versioning, and usage figures for admins.
+- Without `GEMINI_API_KEY`, or when the provider fails, a basic rule-based mode answers from the destination guide and says so.
+- WanderAI now needs an account. The privacy policy describes what is sent to Google.
+- Fixed: signing up after being asked to log in now returns you to the page you wanted.
+
 ## v2.0.0 (in progress): Phase 6, trips and itineraries
 
 - Create a trip with name, destination, dates, travellers, budget, preferences and description; one itinerary day per date, up to 30 days.

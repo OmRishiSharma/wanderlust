@@ -9,7 +9,7 @@ import ThemeToggle from "./ThemeToggle.jsx";
 export default function NavBar() {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
-    const { pathname } = useLocation();
+    const { pathname, state } = useLocation(); // state carries where to go after signing in
     const [openOn, setOpenOn] = useState(null); // the menu closes by itself when the page changes
     const open = openOn === pathname;
 
@@ -45,8 +45,12 @@ export default function NavBar() {
                         </>
                     ) : (
                         <>
-                            <NavLink to={PATHS.login}>Log in</NavLink>
-                            <NavLink to={PATHS.register}>Sign up</NavLink>
+                            <NavLink to={PATHS.login} state={state}>
+                                Log in
+                            </NavLink>
+                            <NavLink to={PATHS.register} state={state}>
+                                Sign up
+                            </NavLink>
                         </>
                     )}
                 </div>

@@ -1,4 +1,4 @@
-import { Navigate } from "react-router";
+import { Navigate, useLocation } from "react-router";
 import Alert from "../components/ui/Alert.jsx";
 import Button from "../components/ui/Button.jsx";
 import Card from "../components/ui/Card.jsx";
@@ -9,8 +9,9 @@ import { useSubmit } from "../hooks/useSubmit.js";
 
 export default function RegisterPage() {
     const { user, register } = useAuth();
+    const from = useLocation().state?.from || PATHS.dashboard;
     const { busy, error, fields, submit } = useSubmit(register);
-    if (user) return <Navigate to={PATHS.dashboard} replace />;
+    if (user) return <Navigate to={from} replace />;
 
     return (
         <div className="container">

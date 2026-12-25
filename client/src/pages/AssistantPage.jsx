@@ -1,203 +1,241 @@
-import { useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router";
+import Alert from "../components/ui/Alert.jsx";
 import Button from "../components/ui/Button.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import Icon from "../components/ui/Icon.jsx";
 import LoadError from "../components/ui/LoadError.jsx";
 import SelectField from "../components/ui/SelectField.jsx";
 import Skeleton from "../components/ui/Skeleton.jsx";
-import { destinationPath } from "../constants/paths.js";
-import { useAuth } from "../features/auth/authContext.js";
-import { buildPlan, MAX_DAYS, PACES, parsePrompt, SUGGESTIONS } from "../features/ai-assistant/planner.js";
-import MapView from "../features/maps/MapView.jsx";
+import { useToast } from "../components/ui/toastContext.js";
+import { tripPath } from "../constants/paths.js";
+import Preview, { PREVIEW_TITLES } from "../features/ai-assistant/Preview.jsx";
+import { SUGGESTIONS } from "../features/ai-assistant/suggestions.js";
 import { useFetch } from "../hooks/useFetch.js";
-import { money, monthRanges } from "../utils/format.js";
+import { api } from "../services/apiClient.js";
 
-const HELLO = "Tell me where and for how long, for example “4 relaxed days in Kyoto”. I am a preview: I arrange listed highlights into days, I don't chat freely yet.";
-
-// Applies what a message asked for to the trip context and words the reply.
-function answer(text, context, destinations) {
-    const asked = parsePrompt(text, destinations);
-    const next = { slug: asked.slug || context.slug, days: asked.days || context.days, pace: asked.pace || context.pace };
-    const place = destinations.find((d) => d.slug === next.slug);
-    let reply;
-    if (!asked.slug && !asked.days && !asked.pace) {
-        reply = `I can only change the place, number of days and pace for now. Places I know: ${destinations.map((d) => d.name).join(", ")}.`;
-    } else if (!place) {
-        reply = `Which place? Pick one of: ${destinations.map((d) => d.name).join(", ")}.`;
-    } else {
-        reply = `Here is a ${next.days}-day ${next.pace} outline for ${place.name}.`;
-    }
-    return { next, reply };
-}
+const TRIP_PROMPTS = ["Add more adventure to day 2", "What should I pack?", "Estimate the budget", "Make day 1 more relaxed"];
+const GENERAL_PROMPTS = [...SUGGESTIONS, "Suggest a mountain destination", "Compare Kyoto and Jaipur"];
 
 export default function AssistantPage() {
-    const [params] = useSearchParams();
-    const { data, error, reload } = useFetch("/destinations?limit=200");
-    const { user } = useAuth();
-    const profile = useFetch(user ? "/account/profile" : null);
-    const ready = data && !profile.loading; // a signed-in traveller's usual pace is the starting one
+    const status = useFetch("/ai/status");
+    const list = useFetch("/ai/conversations");
+    const trips = useFetch("/trips");
+    const error = status.error || list.error || trips.error;
+    const ready = status.data && list.data && trips.data;
 
     return (
         <div className="container page assistant-page">
             <header>
-                <p className="eyebrow">WanderAI · preview</p>
+                <p className="eyebrow">WanderAI</p>
                 <h1>Plan a trip</h1>
             </header>
-            {error && <LoadError error={error} onRetry={reload} />}
-            {!ready && !error && <Skeleton variant="block" count={2} label="Loading the planner" />}
-            {ready && (
-                <Workspace destinations={data.destinations} prompt={(params.get("prompt") || "").slice(0, 200)} pace={profile.data?.profile.preferences.pace} />
-            )}
+            {error && <LoadError error={error} onRetry={() => (status.reload(), list.reload(), trips.reload())} />}
+            {!ready && !error && <Skeleton variant="block" count={2} label="Loading WanderAI" />}
+            {ready && <Workspace status={status.data} initial={list.data.conversations} trips={trips.data.trips} />}
         </div>
     );
 }
 
-function Workspace({ destinations, prompt, pace }) {
-    const [start] = useState(() => {
-        const empty = { slug: null, days: 3, pace: pace || "balanced" };
-        const hello = [{ from: "ai", text: HELLO }];
-        if (!prompt) return { context: empty, messages: hello };
-        const { next, reply } = answer(prompt, empty, destinations);
-        return { context: next, messages: [...hello, { from: "you", text: prompt }, { from: "ai", text: reply }] };
-    });
-    const [context, setContext] = useState(start.context);
-    const [messages, setMessages] = useState(start.messages);
+function Workspace({ status, initial, trips }) {
+    const [params, setParams] = useSearchParams();
+    const [conversations, setConversations] = useState(initial);
+    const [chat, setChat] = useState(null); // the open conversation; null is a new one
+    const [tripId, setTripId] = useState(() => trips.find((t) => t.id === params.get("trip"))?.id || "");
     const [draft, setDraft] = useState("");
-    const [day, setDay] = useState(1);
+    const [pending, setPending] = useState(null); // the text being answered
+    const [error, setError] = useState(null);
+    const [shown, setShown] = useState(null); // message id in the preview
+    const [remaining, setRemaining] = useState(status.remaining);
+    const navigate = useNavigate();
+    const notify = useToast();
+    const log = useRef(null);
+    const asked = useRef(false);
 
-    const { data, error, loading, reload } = useFetch(context.slug ? `/destinations/${context.slug}` : null);
-    const place = data?.destination.slug === context.slug ? data.destination : null;
-    const plan = useMemo(() => (place ? buildPlan(place.attractions, context.days, context.pace) : []), [place, context.days, context.pace]);
-    const current = plan[Math.min(day, plan.length) - 1];
-    const stops = useMemo(() => current?.stops || [], [current]);
+    const messages = chat?.messages || [];
+    const preview = messages.find((m) => m.id === shown) || messages.findLast((m) => m.data);
 
-    function change(patch) {
-        setContext((c) => ({ ...c, ...patch }));
-        setDay(1);
+    useEffect(() => {
+        log.current?.scrollTo?.({ top: log.current.scrollHeight });
+    }, [chat, pending]);
+
+    async function send(text) {
+        const clean = text.trim();
+        if (clean.length < 2 || pending) return;
+        setPending(clean);
+        setDraft("");
+        setError(null);
+        try {
+            const current = chat || (await api.post("/ai/conversations")).conversation;
+            if (!chat) setChat(current);
+            const result = await api.post(`/ai/conversations/${current.id}/messages`, { text: clean, tripId });
+            const { id, title, tripId: about } = result.conversation;
+            setChat(result.conversation);
+            setShown(null);
+            setRemaining(result.remaining);
+            setConversations((all) => [{ id, title, tripId: about }, ...all.filter((c) => c.id !== id)]);
+        } catch (err) {
+            setError(err.message);
+            setDraft(clean); // nothing is lost
+        } finally {
+            setPending(null);
+        }
     }
 
-    function send(text) {
-        const clean = text.trim();
-        if (!clean) return;
-        const { next, reply } = answer(clean, context, destinations);
-        change(next);
-        setMessages((list) => [...list, { from: "you", text: clean }, { from: "ai", text: reply }]);
-        setDraft("");
+    // a prompt handed over from the home page is asked once
+    useEffect(() => {
+        const prompt = params.get("prompt");
+        if (!prompt || asked.current) return;
+        asked.current = true;
+        setParams({}, { replace: true });
+        send(prompt.slice(0, 1000));
+    });
+
+    function startNew() {
+        setChat(null);
+        setShown(null);
+        setError(null);
+        setTripId("");
+    }
+
+    async function open(id) {
+        setError(null);
+        try {
+            const { conversation } = await api.get(`/ai/conversations/${id}`);
+            setChat(conversation);
+            setShown(null);
+            setTripId(trips.some((t) => t.id === conversation.tripId) ? conversation.tripId : "");
+        } catch (err) {
+            setError(err.message);
+        }
+    }
+
+    async function remove(id) {
+        try {
+            await api.delete(`/ai/conversations/${id}`);
+            setConversations((all) => all.filter((c) => c.id !== id));
+            if (chat?.id === id) startNew();
+        } catch (err) {
+            setError(err.message);
+        }
+    }
+
+    const base = preview && `/ai/conversations/${chat.id}/messages/${preview.id}`;
+    async function save(body) {
+        const { trip } = await api.post(`${base}/save`, body);
+        notify("Trip saved");
+        navigate(tripPath(trip.id));
+    }
+    async function apply() {
+        const { trip } = await api.post(`${base}/apply`);
+        notify("Your trip is updated");
+        navigate(tripPath(trip.id));
     }
 
     return (
-        <div className="workspace">
-            <section className="panel chat" aria-labelledby="chat-title">
-                <h2 id="chat-title">Chat</h2>
-                <div className="messages" role="log" aria-label="Conversation" tabIndex={0}>
-                    <ol>
-                    {messages.map((m, i) => (
-                        <li key={i} className={`message ${m.from}`}>
-                            <span className="sr-only">{m.from === "you" ? "You: " : "WanderAI: "}</span>
-                            {m.text}
-                        </li>
-                    ))}
-                    </ol>
-                </div>
-                <ul className="chips" aria-label="Suggestions">
-                    {SUGGESTIONS.map((s) => (
-                        <li key={s}>
-                            <button type="button" className="chip" onClick={() => send(s)}>
-                                {s}
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-                <form className="composer" onSubmit={(e) => (e.preventDefault(), send(draft))}>
-                    <label className="sr-only" htmlFor="prompt">
-                        Message WanderAI
-                    </label>
-                    <input id="prompt" className="input" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={200} placeholder="4 days in Rome…" autoComplete="off" />
-                    <Button type="submit" aria-label="Send">
-                        <Icon name="send" />
+        <>
+            {!status.enabled && (
+                <p className="notice-line">
+                    Basic mode: no AI model is connected on this server, so answers come from the destination guide by fixed rules.
+                </p>
+            )}
+            <div className="workspace">
+                <aside className="panel history" aria-labelledby="history-title">
+                    <h2 id="history-title">Conversations</h2>
+                    <Button variant="ghost" onClick={startNew}>
+                        <Icon name="plus" /> New conversation
                     </Button>
-                </form>
-            </section>
+                    <ul>
+                        {conversations.map((c) => (
+                            <li key={c.id}>
+                                <button type="button" className="history-item" aria-current={chat?.id === c.id ? "true" : undefined} onClick={() => open(c.id)}>
+                                    {c.title}
+                                </button>
+                                <button type="button" className="icon-btn" aria-label={`Delete conversation ${c.title}`} onClick={() => remove(c.id)}>
+                                    <Icon name="trash" />
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </aside>
 
-            <section className="panel" aria-labelledby="plan-title">
-                <h2 id="plan-title">Itinerary preview</h2>
-                {!context.slug && (
-                    <EmptyState title="No plan yet">
-                        <p>Choose a destination or send a message to see your days here.</p>
-                    </EmptyState>
-                )}
-                {error && <LoadError error={error} onRetry={reload} />}
-                {loading && !place && <Skeleton variant="block" label="Building the outline" />}
-                {place && (
-                    <>
-                        <ul className="chips" aria-label="Days">
-                            {plan.map((p) => (
-                                <li key={p.day}>
-                                    <button type="button" className="chip" aria-pressed={p.day === current.day} onClick={() => setDay(p.day)}>
-                                        Day {p.day}
-                                    </button>
+                <section className="panel chat" aria-labelledby="chat-title">
+                    <h2 id="chat-title">Chat</h2>
+                    <SelectField label="Talk about a saved trip" value={tripId} onChange={(e) => setTripId(e.target.value)}>
+                        <option value="">No particular trip</option>
+                        {trips.map((t) => (
+                            <option key={t.id} value={t.id}>
+                                {t.title}
+                            </option>
+                        ))}
+                    </SelectField>
+                    <div className="messages" role="log" aria-label="Conversation" tabIndex={0} ref={log}>
+                        <ol>
+                            {messages.length === 0 && !pending && (
+                                <li className="message ai">Ask me where to go, for a day-by-day plan, a budget or a packing list. Choose a saved trip to change it.</li>
+                            )}
+                            {messages.map((m) => (
+                                <li key={m.id} className={`message ${m.role === "user" ? "you" : "ai"}`}>
+                                    <span className="sr-only">{m.role === "user" ? "You: " : "WanderAI: "}</span>
+                                    {m.text}
+                                    {m.data && (
+                                        <button type="button" className="chip" aria-pressed={preview?.id === m.id} onClick={() => setShown(m.id)}>
+                                            View {PREVIEW_TITLES[m.data.kind].toLowerCase()}
+                                        </button>
+                                    )}
                                 </li>
                             ))}
-                        </ul>
-                        {stops.length ? (
-                            <ol className="attractions">
-                                {stops.map((s) => (
-                                    <li key={s.name}>
-                                        <h3>{s.name}</h3>
-                                        <p className="muted">{s.note}</p>
+                            {pending && (
+                                <>
+                                    <li className="message you">{pending}</li>
+                                    <li className="message ai typing">
+                                        <span className="sr-only">WanderAI is typing</span>
+                                        <span aria-hidden="true" />
+                                        <span aria-hidden="true" />
+                                        <span aria-hidden="true" />
                                     </li>
-                                ))}
-                            </ol>
-                        ) : (
-                            <EmptyState title="Free day">
-                                <p>All listed highlights are already planned. Leave room to wander.</p>
-                            </EmptyState>
-                        )}
-                        <MapView points={stops.length ? stops : place.attractions} label={`Map of day ${current.day} in ${place.name}`} />
-                    </>
-                )}
-            </section>
+                                </>
+                            )}
+                        </ol>
+                    </div>
+                    <Alert>{error}</Alert>
+                    <ul className="chips" aria-label="Suggestions">
+                        {(tripId ? TRIP_PROMPTS : GENERAL_PROMPTS).map((s) => (
+                            <li key={s}>
+                                <button type="button" className="chip" onClick={() => send(s)} disabled={Boolean(pending)}>
+                                    {s}
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                    <form className="composer" onSubmit={(e) => (e.preventDefault(), send(draft))}>
+                        <label className="sr-only" htmlFor="prompt">
+                            Message WanderAI
+                        </label>
+                        <input id="prompt" className="input" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} placeholder="4 days in Manali…" autoComplete="off" />
+                        <Button type="submit" aria-label="Send" busy={Boolean(pending)}>
+                            <Icon name="send" />
+                        </Button>
+                    </form>
+                    {status.enabled && (
+                        <p className="muted small">
+                            Your messages and the chosen trip&apos;s plan (not your notes) are sent to Google Gemini. Check important details yourself. {remaining} of{" "}
+                            {status.dailyLimit} AI requests left today.
+                        </p>
+                    )}
+                </section>
 
-            <aside className="panel" aria-labelledby="context-title">
-                <h2 id="context-title">Trip context</h2>
-                <SelectField label="Destination" value={context.slug || ""} onChange={(e) => change({ slug: e.target.value || null })}>
-                    <option value="">Choose…</option>
-                    {destinations.map((d) => (
-                        <option key={d.slug} value={d.slug}>
-                            {d.name}
-                        </option>
-                    ))}
-                </SelectField>
-                <SelectField label="Days" value={context.days} onChange={(e) => change({ days: Number(e.target.value) })}>
-                    {Array.from({ length: MAX_DAYS }, (_, i) => (
-                        <option key={i + 1} value={i + 1}>
-                            {i + 1}
-                        </option>
-                    ))}
-                </SelectField>
-                <SelectField label="Pace" value={context.pace} onChange={(e) => change({ pace: e.target.value })}>
-                    {Object.entries(PACES).map(([pace, n]) => (
-                        <option key={pace} value={pace}>
-                            {pace[0].toUpperCase() + pace.slice(1)} (up to {n} a day)
-                        </option>
-                    ))}
-                </SelectField>
-                {place && (
-                    <>
-                        <dl className="context-facts">
-                            <dt>Rough budget, one traveller</dt>
-                            <dd className="big">{money(place.avgDailyCost * context.days, place.currency)}</dd>
-                            <dd className="muted small">
-                                {money(place.avgDailyCost, place.currency)} a day × {context.days}. An estimate, without flights.
-                            </dd>
-                            <dt>Best months</dt>
-                            <dd>{monthRanges(place.bestMonths)}</dd>
-                        </dl>
-                        <Link to={destinationPath(place.slug)}>Read the {place.name} guide</Link>
-                    </>
-                )}
-            </aside>
-        </div>
+                <section className="panel preview" aria-labelledby="preview-title">
+                    <h2 id="preview-title">{preview ? PREVIEW_TITLES[preview.data.kind] : "Itinerary preview"}</h2>
+                    {preview ? (
+                        <Preview message={preview} onSave={save} onApply={apply} onPick={send} />
+                    ) : (
+                        <EmptyState title="No plan yet">
+                            <p>Plans, budgets and lists appear here.</p>
+                        </EmptyState>
+                    )}
+                </section>
+            </div>
+        </>
     );
 }

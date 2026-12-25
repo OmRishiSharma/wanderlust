@@ -31,7 +31,6 @@ export default function AppRoutes() {
                 <Route path={PATHS.home} element={<HomePage />} />
                 <Route path={PATHS.explore} element={<ExplorePage />} />
                 <Route path={PATHS.destination} element={<DestinationPage />} />
-                <Route path={PATHS.assistant} element={<AssistantPage />} />
                 <Route path={PATHS.login} element={<LoginPage />} />
                 <Route path={PATHS.register} element={<RegisterPage />} />
                 <Route element={<RequireAuth />}>
@@ -41,6 +40,7 @@ export default function AppRoutes() {
                     <Route path={PATHS.trips} element={<TripsPage />} />
                     <Route path={PATHS.newTrip} element={<NewTripPage />} />
                     <Route path={PATHS.trip} element={<TripPage />} />
+                    <Route path={PATHS.assistant} element={<AssistantPage />} />
                 </Route>
                 <Route element={<RequireAuth role="admin" />}>
                     <Route path={PATHS.admin} element={<AdminPage />} />

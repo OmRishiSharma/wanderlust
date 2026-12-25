@@ -11,11 +11,17 @@ module.exports = defineConfig({
     reporter: [["list"]],
     globalSetup: "./e2e/global-setup.js",
     use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure", screenshot: "only-on-failure" },
-    webServer: {
+    webServer: [
+        { command: "node e2e/fake-gemini.js", port: 8302, reuseExistingServer: false, env: { PORT: "8302" } },
+        {
         command: "node server/src/server.js",
         port: PORT,
         timeout: 60_000,
         reuseExistingServer: false,
-        env: { PORT: String(PORT), MONGO_URL: E2E_DB, SESSION_SECRET: "e2e-only-secret", NODE_ENV: "development" },
-    },
+        env: {
+            PORT: String(PORT), MONGO_URL: E2E_DB, SESSION_SECRET: "e2e-only-secret", NODE_ENV: "development",
+            GEMINI_API_KEY: "e2e", GEMINI_BASE_URL: "http://localhost:8302",
+        },
+        },
+    ],
 });

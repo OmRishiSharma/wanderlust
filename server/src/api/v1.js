@@ -20,6 +20,7 @@ router.get("/csrf", (req, res) => res.json({ csrfToken: ensureToken(req) }));
 router.use("/auth", require("../modules/auth/auth.api"));
 router.use("/account", require("../modules/users/account.api"));
 router.use("/admin", require("../modules/admin/admin.api"));
+router.use("/ai", require("../modules/ai/ai.api"));
 router.use("/trips", require("../modules/trips/trips.api"));
 router.get("/shared/:token", wrapAsync(async (req, res) => res.json({ trip: await trips.shared(String(req.params.token)) })));
 router.use("/destinations", require("../modules/destinations/destinations.api"));

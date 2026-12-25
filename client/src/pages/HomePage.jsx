@@ -7,7 +7,7 @@ import Skeleton from "../components/ui/Skeleton.jsx";
 import SearchBox from "../features/destinations/SearchBox.jsx";
 import { useState } from "react";
 import { destinationPath, PATHS } from "../constants/paths.js";
-import { SUGGESTIONS } from "../features/ai-assistant/planner.js";
+import { SUGGESTIONS } from "../features/ai-assistant/suggestions.js";
 import DestinationCard from "../features/destinations/DestinationCard.jsx";
 import { useFetch } from "../hooks/useFetch.js";
 import { MONTHS, sized } from "../utils/format.js";
@@ -120,11 +120,10 @@ export default function HomePage() {
 
                 <section className="section ai-intro" aria-labelledby="ai-title">
                     <div>
-                        <p className="eyebrow">WanderAI · preview</p>
-                        <h2 id="ai-title">Say where and how long. Get a day-by-day outline.</h2>
+                        <p className="eyebrow">WanderAI</p>
+                        <h2 id="ai-title">Say where and how long. Get a day-by-day plan.</h2>
                         <p>
-                            Today it arranges each destination&rsquo;s highlights into days and maps them, with a rough budget. Conversational
-                            planning is coming.
+                            Plan, budget, pack and compare. Save a plan as a trip, then ask for changes to it.
                         </p>
                         <Link className="btn btn-light" to={PATHS.assistant}>
                             <Icon name="spark" /> Open WanderAI

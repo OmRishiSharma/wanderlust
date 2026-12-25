@@ -20,6 +20,7 @@ _Add screenshots to `docs/` and link them here._
 
 ## Features
 
+- **WanderAI:** plans, budgets, packing lists, comparisons and changes to saved trips using Google Gemini, with a preview before anything is saved. Set `GEMINI_API_KEY` to turn it on; without it a basic rule-based mode is used.
 - **Trip planner:** day-by-day itineraries with drag-and-drop, costs against a budget, a map, duplicate, read-only share links and PDF export through the print dialog. It does not depend on AI.
 - **Accounts:** sign up, log in with username *or* email, "Continue with Google" (Firebase), email verification, password reset by emailed one-time link, profile with avatar. Roles: `user`, `admin`. After login you land back where you were (`?next=`, open-redirect safe).
 - **Search, filter, sort, paginate:** multi-word and partial-word search, typo-tolerant "did you mean", category chips, price range, **dates + guests (hides stays that are booked)**, four sort orders, 12 per page. Every URL is canonical: bad input is 301-redirected to the normalised URL.

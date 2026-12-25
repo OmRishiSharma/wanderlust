@@ -57,7 +57,7 @@ docs/                   audit and contributor guide
 | trips | Live | JSON API, service, validation; owns trips and their itinerary days |
 | itinerary | Model | itinerary days, written only through the trips service |
 | expenses, community | Model only | routes and services arrive with their phases |
-| ai | Not started | Phase 7 |
+| ai | Live | conversations, Gemini client, reply schema, versioned prompts, limits and usage, basic mode |
 
 A module uses these file names, adding only what it needs:
 
@@ -70,6 +70,12 @@ A module uses these file names, adding only what it needs:
 | `x.validation.js` | Joi schemas and their middleware |
 | `x.model.js` | Mongoose schema |
 | `x.guards.js` | ownership checks |
+
+## WanderAI
+
+browser → `/api/v1/ai` (session, CSRF, rate limit, Joi) → context (preferences, catalogue, the chosen trip without notes) → Gemini → schema validation → stored proposal → **Save / Apply by the traveller** → trips service.
+
+The model has no database access and no tools. It cannot choose which record is read or written: the trip comes from the request and is looked up as the signed-in user's own.
 
 ## Data model
 
@@ -95,6 +101,8 @@ Trip and ItineraryDay are in use. Expense and Post are first drafts. Expect chan
 | `/trips`, `/trips/:id` | the signed-in user's trips: list, create, read, update, delete |
 | `/trips/:id/{duplicate,share,days,activities}` | copy, share link, day titles, activities and their order |
 | `GET /shared/:token` | public read-only itinerary without private details |
+| `/ai/conversations`, `.../messages` | WanderAI chats; `.../save` and `.../apply` act on a proposal |
+| `GET /ai/status`, `GET /admin/ai-usage` | remaining requests; usage by day |
 | `GET /csrf` | token for the `x-csrf-token` header |
 | `GET /auth/me` | current user, or `null` |
 | `POST /auth/register`, `/auth/login`, `/auth/logout` | return `{ user, csrfToken }` |

@@ -43,7 +43,7 @@ test("plan a four day trip, rearrange it, share it and print it", async ({ page,
     await page.getByLabel("Email").fill(`${name}@example.com`);
     await page.getByLabel("Password").fill(PASSWORD);
     await page.getByRole("button", { name: "Sign up" }).click();
-    await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
+    await expect(page.getByLabel("Trip name")).toBeVisible(); // back where we were headed
 
     await page.goto("/app/trips");
     await expect(page.getByRole("heading", { name: "No trips yet" })).toBeVisible();

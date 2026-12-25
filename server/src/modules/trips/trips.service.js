@@ -279,6 +279,64 @@ async function moveActivity(tripId, activityId, userId, { dayId, index }) {
     return view(trip);
 }
 
+// ---- whole plans (used by WanderAI after the traveller confirms) ---------------------------------
+
+const fromPlan = (day, a, code) => {
+    day.activities.push({ title: a.title });
+    applyActivity(day.activities[day.activities.length - 1], {
+        type: a.type,
+        startTime: a.startTime,
+        durationMinutes: a.durationMinutes,
+        notes: a.notes,
+        cost: a.cost,
+        currency: code,
+        placeName: a.placeName,
+        lat: a.coordinates?.[1] ?? null,
+        lng: a.coordinates?.[0] ?? null,
+    });
+};
+
+async function createWithPlan(userId, data, plan) {
+    const { id } = await create(userId, data);
+    const days = await daysOf(id);
+    for (const [i, day] of days.entries()) {
+        day.title = plan[i]?.title || undefined;
+        for (const a of (plan[i]?.activities || []).slice(0, MAX_ACTIVITIES)) fromPlan(day, a, data.currency);
+        await day.save();
+    }
+    return view(await findOwn(id, userId));
+}
+
+// Changes when anything on the listed days changes.
+const fingerprint = (days, numbers) =>
+    crypto
+        .createHash("sha256")
+        .update(JSON.stringify(days.filter((d) => numbers.includes(d.number)).map((d) => [d.id, d.title, d.activities])))
+        .digest("hex");
+
+// Replaces the listed days. An activity named by keepId keeps everything it had (notes,
+// cost, location); only its place in the day and, if given, its start time change.
+async function replaceDays(tripId, userId, changes, code) {
+    const trip = await findOwn(tripId, userId);
+    const days = await daysOf(trip._id);
+    for (const change of changes) {
+        const day = days[change.number - 1];
+        if (!day) continue;
+        const existing = new Map(day.activities.map((a) => [String(a._id), a.toObject()]));
+        day.activities = [];
+        for (const a of change.activities.slice(0, MAX_ACTIVITIES)) {
+            const kept = existing.get(a.keepId);
+            if (kept) {
+                existing.delete(a.keepId);
+                day.activities.push({ ...kept, startTime: a.startTime || kept.startTime });
+            } else fromPlan(day, a, code);
+        }
+        if (change.title) day.title = change.title;
+        await day.save();
+    }
+    return view(trip);
+}
+
 // ---- sharing ------------------------------------------------------------------------------------
 
 async function share(tripId, userId) {
@@ -321,4 +379,4 @@ async function shared(token) {
     };
 }
 
-module.exports = { list, view, findOwn, create, update, remove, removeAll, duplicate, renameDay, addActivity, updateActivity, removeActivity, moveActivity, share, unshare, shared };
+module.exports = { createWithPlan, replaceDays, fingerprint, list, view, findOwn, create, update, remove, removeAll, duplicate, renameDay, addActivity, updateActivity, removeActivity, moveActivity, share, unshare, shared };

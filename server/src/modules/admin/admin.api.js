@@ -13,6 +13,7 @@ router.param("id", objectId);
 const done = (res) => res.json({ ok: true });
 
 router.get("/stats", wrapAsync(async (req, res) => res.json(await admin.stats())));
+router.get("/ai-usage", wrapAsync(async (req, res) => res.json({ days: await require("../ai/usage").report() })));
 router.get("/users", wrapAsync(async (req, res) => res.json(await admin.listUsers(req.query))));
 router.patch("/users/:id", v.validateUserUpdate, wrapAsync(async (req, res) => res.json({ user: await admin.updateUser(req.user, req.params.id, req.body) })));
 router.delete("/users/:id", wrapAsync(async (req, res) => (await admin.deleteUser(req.user, req.params.id), done(res))));

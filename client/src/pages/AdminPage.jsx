@@ -2,13 +2,14 @@ import { useState } from "react";
 import Button from "../components/ui/Button.jsx";
 import AdminDestinations from "../features/admin/AdminDestinations.jsx";
 import AdminList from "../features/admin/AdminList.jsx";
+import AiUsage from "../features/admin/AiUsage.jsx";
 import { useAuth } from "../features/auth/authContext.js";
 import { useFetch } from "../hooks/useFetch.js";
 import { api } from "../services/apiClient.js";
 import { date } from "../utils/format.js";
 
-const TABS = ["users", "destinations", "stays", "reviews", "place-reviews"];
-const LABELS = { reviews: "Stay reviews", "place-reviews": "Destination reviews" };
+const TABS = ["users", "destinations", "stays", "reviews", "place-reviews", "ai-usage"];
+const LABELS = { reviews: "Stay reviews", "place-reviews": "Destination reviews", "ai-usage": "AI usage" };
 const title = (s) => LABELS[s] || s[0].toUpperCase() + s.slice(1);
 
 export default function AdminPage() {
@@ -65,6 +66,7 @@ export default function AdminPage() {
             <section className="panel" aria-label={title(tab)}>
                 {tab === "users" && <AdminList key="users" resource="users" searchable nameOf={(u) => u.username} row={userRow} canDelete={(u) => u.id !== me.id} />}
                 {tab === "destinations" && <AdminDestinations />}
+                {tab === "ai-usage" && <AiUsage />}
                 {tab === "stays" && (
                     <AdminList
                         key="stays"

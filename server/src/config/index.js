@@ -48,6 +48,20 @@ const config = {
         appId: process.env.FIREBASE_APP_ID,
         measurementId: process.env.FIREBASE_MEASUREMENT_ID,
     },
+    // WanderAI. Without a key the assistant runs in basic mode.
+    ai: {
+        apiKey: process.env.GEMINI_API_KEY,
+        model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+        // overridable only outside production, so tests can stand in for the provider
+        baseUrl: (!isProd && process.env.GEMINI_BASE_URL) || "https://generativelanguage.googleapis.com",
+        dailyRequests: Number(process.env.AI_DAILY_REQUESTS) || 40,
+        globalDailyRequests: Number(process.env.AI_GLOBAL_DAILY_REQUESTS) || 500,
+        dailyTokens: Number(process.env.AI_DAILY_TOKENS) || 200000,
+        maxOutputTokens: 8192,
+        timeoutMs: 30000,
+        retries: 2,
+        retryDelayMs: isTest ? 10 : 800,
+    },
     mail: {
         resendApiKey: process.env.RESEND_API_KEY,
         from: process.env.MAIL_FROM || "Wanderlust <onboarding@resend.dev>",
@@ -55,6 +69,7 @@ const config = {
 };
 
 config.cloudinary.enabled = Boolean(config.cloudinary.cloudName && config.cloudinary.apiKey && config.cloudinary.apiSecret);
+config.ai.enabled = Boolean(config.ai.apiKey);
 config.firebase.enabled = Boolean(config.firebase.apiKey && config.firebase.projectId);
 
 module.exports = config;
