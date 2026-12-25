@@ -4,8 +4,8 @@ services:
     name: wanderlust
     runtime: node
     plan: free
-    buildCommand: npm ci --omit=dev
-    startCommand: node server.js
+    buildCommand: npm ci --include=dev && npm run build:client
+    startCommand: node server/src/server.js
     healthCheckPath: /healthz
     envVars:
       - key: NODE_ENV

@@ -1,0 +1,60 @@
+const path = require("path");
+// One .env at the repository root, whichever folder the process was started from.
+require("dotenv").config({ quiet: true, path: path.resolve(__dirname, "../../../.env") });
+const crypto = require("crypto");
+
+const env = process.env.NODE_ENV || "development";
+const isProd = env === "production";
+const isTest = env === "test";
+
+// The session secret must never be hard-coded. In production it is mandatory;
+// in development we generate a throw-away one (sessions reset on restart).
+let sessionSecret = process.env.SESSION_SECRET;
+if (!sessionSecret) {
+    if (isProd) {
+        throw new Error("SESSION_SECRET is required in production. Set it in your environment (see .env.example).");
+    }
+    sessionSecret = isTest ? "test-secret" : crypto.randomBytes(32).toString("hex");
+    if (!isTest) console.warn("[config] SESSION_SECRET not set; using a temporary one (sessions reset on restart).");
+}
+
+const config = {
+    env,
+    isProd,
+    isTest,
+    isVercel: Boolean(process.env.VERCEL),
+    // LOCAL_HTTP=1 lets you run the *production* build over plain http://localhost (e.g. for Lighthouse):
+    // it disables the https-only behaviours (secure cookies, upgrade-insecure-requests).
+    localHttp: process.env.LOCAL_HTTP === "1",
+    port: Number(process.env.PORT) || 8080,
+    mongoUrl: process.env.MONGO_URL || "mongodb://127.0.0.1:27017/wanderlust",
+    // Secrets can be rotated without logging everyone out: put the new one in
+    // SESSION_SECRET and the old one in SESSION_SECRET_PREVIOUS (express-session
+    // signs with the first and verifies against all).
+    sessionSecrets: [sessionSecret, process.env.SESSION_SECRET_PREVIOUS].filter(Boolean),
+    // Public site URL, no trailing slash, e.g. https://wanderlust-ashy-five.vercel.app
+    baseUrl: (process.env.BASE_URL || "").replace(/\/+$/, ""),
+    cloudinary: {
+        cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+        apiKey: process.env.CLOUDINARY_API_KEY,
+        apiSecret: process.env.CLOUDINARY_API_SECRET,
+    },
+    firebase: {
+        apiKey: process.env.FIREBASE_API_KEY,
+        authDomain: process.env.FIREBASE_AUTH_DOMAIN,
+        projectId: process.env.FIREBASE_PROJECT_ID,
+        storageBucket: process.env.FIREBASE_STORAGE_BUCKET,
+        messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID,
+        appId: process.env.FIREBASE_APP_ID,
+        measurementId: process.env.FIREBASE_MEASUREMENT_ID,
+    },
+    mail: {
+        resendApiKey: process.env.RESEND_API_KEY,
+        from: process.env.MAIL_FROM || "Wanderlust <onboarding@resend.dev>",
+    },
+};
+
+config.cloudinary.enabled = Boolean(config.cloudinary.cloudName && config.cloudinary.apiKey && config.cloudinary.apiSecret);
+config.firebase.enabled = Boolean(config.firebase.apiKey && config.firebase.projectId);
+
+module.exports = config;

@@ -1,0 +1,57 @@
+<% layout("layouts/main") %>
+<section class="container narrow">
+    <div class="page-head page-head-col">
+        <h1>Your profile</h1>
+        <p class="muted">This is how other members see you on listings and reviews.</p>
+    </div>
+
+    <form class="form-card" action="/profile?_csrf=<%= csrfToken %>" method="post" enctype="multipart/form-data" novalidate data-validate>
+        <div class="profile-head">
+            <%- avatar(currentUser, "avatar-xl") %>
+            <div>
+                <strong><%= currentUser.username %></strong>
+                <p class="muted"><%= currentUser.email %>
+                    <% if (currentUser.emailVerified) { %><span class="badge badge-ok"><%- icon("check") %> Verified</span><% } else { %><span class="badge badge-muted">Not verified</span><% } %>
+                </p>
+                <p class="muted"><%= listingCount %> listing<%= listingCount === 1 ? "" : "s" %></p>
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="displayName">Display name</label>
+            <input type="text" id="displayName" name="displayName" maxlength="60" value="<%= currentUser.displayName || '' %>" placeholder="<%= currentUser.username %>">
+            <p class="hint">Shown instead of your username if set.</p>
+        </div>
+        <div class="field">
+            <label for="bio">About you</label>
+            <textarea id="bio" name="bio" rows="3" maxlength="500" placeholder="Tell guests a little about yourself"><%= currentUser.bio || '' %></textarea>
+        </div>
+
+        <fieldset class="field">
+            <legend class="label">Profile picture</legend>
+            <% if (uploadsEnabled) { %>
+                <div class="upload upload-inline">
+                    <label class="btn btn-ghost btn-sm" for="avatar"><%- icon("camera") %> Choose picture</label>
+                    <input type="file" id="avatar" name="avatar" accept="image/jpeg,image/png,image/webp" hidden data-avatar-input>
+                    <span class="hint" data-avatar-name>JPG, PNG or WebP, up to 5&nbsp;MB.</span>
+                </div>
+                <% if (currentUser.avatar && currentUser.avatar.url) { %>
+                    <label class="photo-opt"><input type="checkbox" name="removeAvatar" value="1"> Remove my picture</label>
+                <% } %>
+            <% } else { %>
+                <p class="note">Picture uploads aren't enabled on this deployment (they need Cloudinary). Your initials are used instead.</p>
+            <% } %>
+        </fieldset>
+
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit" data-loading-text="Saving…">Save profile</button>
+        </div>
+    </form>
+
+    <% if (!currentUser.emailVerified) { %>
+        <form class="note" action="/verify/resend?_csrf=<%= csrfToken %>" method="post">
+            <p>Your email address isn't verified yet. Verified hosts get a badge, and you'll be able to recover your account if you forget your password.</p>
+            <button class="btn btn-ghost btn-sm" type="submit"><%- icon("mail") %> Resend verification email</button>
+        </form>
+    <% } %>
+</section>

@@ -1,0 +1,26 @@
+const mongoose = require("mongoose");
+const { currencyField, point } = require("../../utils/schemaTypes");
+
+const destinationSchema = new mongoose.Schema(
+    {
+        name: { type: String, required: true, trim: true, maxlength: 120 },
+        slug: { type: String, required: true, unique: true, lowercase: true, match: /^[a-z0-9]+(-[a-z0-9]+)*$/ },
+        country: { type: String, required: true, trim: true },
+        region: { type: String, trim: true },
+        description: { type: String, required: true, trim: true, maxlength: 4000 },
+        images: [{ _id: false, url: { type: String, required: true }, filename: String }],
+        geometry: point,
+        tags: [{ type: String, trim: true, lowercase: true }],
+        bestMonths: [{ type: Number, min: 1, max: 12 }],
+        avgDailyCost: { type: Number, min: 0 },
+        currency: currencyField,
+        avgRating: { type: Number, default: 0, min: 0, max: 5 },
+        reviewCount: { type: Number, default: 0, min: 0 },
+    },
+    { timestamps: true }
+);
+
+destinationSchema.index({ geometry: "2dsphere" }, { sparse: true });
+destinationSchema.index({ country: 1, name: 1 });
+
+module.exports = mongoose.model("Destination", destinationSchema);

@@ -1,0 +1,5 @@
+server/src/views/
+server/public/vendor/
+**/dist/
+package-lock.json
+_legacy/

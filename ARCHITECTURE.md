@@ -1,0 +1,137 @@
+# Architecture
+
+Wanderlust is a **modular monolith**: one Express application and one MongoDB database, split by feature. A React client is being introduced beside the server-rendered pages and will replace them one module at a time.
+
+```
+Browser ─┬─ server-rendered pages (stays, bookings, accounts) ──┐
+         └─ React client at /app ── JSON ── /api/v1 ────────────┤
+                                                                ▼
+                        routes → controllers → services → models → MongoDB
+                                                  │
+                                                  └→ services/ (storage, mail, geocoding, currency)
+```
+
+## Repository layout
+
+```
+server/                 Express app (npm workspace "wanderlust-server")
+  src/
+    app.js              middleware and router wiring (no listen)
+    server.js           local / Docker entry point
+    client.js           serves the built React app at /app
+    api/v1.js           mounts each module's JSON router
+    config/             every environment variable is read here
+    db/                 one cached MongoDB connection
+    middleware/         auth, csrf, validate, rate limits, errors
+    modules/            one folder per feature (below)
+    services/           shared integrations: storage, mailer, geocode, currency
+    utils/              small pure helpers
+    views/              EJS templates
+  public/               assets for the EJS pages
+  seeds/  scripts/  tests/
+client/                 React + Vite (npm workspace "wanderlust-client")
+  src/
+    pages/  layouts/  routes/
+    features/           one folder per feature
+    components/         common, layout, navigation, ui
+    services/           apiClient.js, the only place that calls fetch
+    hooks/  constants/  styles/  store/  utils/  assets/
+  tests/
+api/index.js            Vercel serverless entry point
+e2e/                    browser tests for the whole application
+docs/                   audit and contributor guide
+```
+
+## Modules
+
+| Module | State | Contents |
+|---|---|---|
+| auth | Live | pages, JSON API, service, validation, Passport, Firebase, tokens |
+| users | Live | user model, profile, favourites, currency |
+| listings | Live | stays: model, search, service, SEO data, map API |
+| bookings | Live | models, date rules, service |
+| reviews | Live | model, service, ownership guard |
+| web | Live | privacy, terms, health, robots, sitemap |
+| destinations, trips, itinerary, expenses, community | Model only | routes and services arrive with their phases |
+| ai | Not started | Phase 7 |
+
+A module uses these file names, adding only what it needs:
+
+| File | Responsibility |
+|---|---|
+| `x.routes.js` | URLs and middleware order (HTML) |
+| `x.api.js` | URLs for JSON |
+| `x.controller.js` | read the request, call a service, send the response |
+| `x.service.js` | rules and database work; never sees `req` or `res` |
+| `x.validation.js` | Joi schemas and their middleware |
+| `x.model.js` | Mongoose schema |
+| `x.guards.js` | ownership checks |
+
+## Data model
+
+| Model | Key points |
+|---|---|
+| User | username or email login, role, profile, favourites |
+| Listing | stay with gallery, price, amenities, map point, owner |
+| Review | one per (listing, author) |
+| Booking, BookingNight | unique (listing, night) makes double booking impossible |
+| Destination | unique slug, map point, tags, best months, average daily cost |
+| Trip | owner, destinations, dates, budget, visibility, collaborators (viewer or editor) |
+| ItineraryDay | one per (trip, date), with ordered activities |
+| Expense | trip, payer, amount and currency, category, split |
+| Post | blog or shared itinerary, draft or published |
+
+The last five are first drafts. Expect changes when their features are built.
+
+## JSON API (`/api/v1`)
+
+| Method and path | Purpose |
+|---|---|
+| `GET /health` | server and database state |
+| `GET /csrf` | token for the `x-csrf-token` header |
+| `GET /auth/me` | current user, or `null` |
+| `POST /auth/register`, `/auth/login`, `/auth/logout` | return `{ user, csrfToken }` |
+
+Every error has one shape:
+
+```json
+{ "error": { "code": "bad_request", "message": "…", "details": [{ "field": "email", "message": "…" }] } }
+```
+
+Codes: `bad_request`, `unauthenticated`, `forbidden`, `not_found`, `conflict`, `payload_too_large`, `rate_limited`, `internal_error`.
+
+The older `GET /api/listings/map`, the favourite toggle and `POST /auth/firebase` keep their original `{ "error": "message" }` shape because the EJS pages depend on it.
+
+## Authentication
+
+Sessions live in MongoDB; the cookie is `httpOnly` and `sameSite=lax`. The React client uses the same session, so it needs no token storage in the browser. Every non-GET request needs the CSRF token. Logging in or out issues a new one, which `apiClient.js` picks up.
+
+Google sign-in links to an account only when Google reports the email as verified. If that account had never verified its email, its password is replaced and its sessions are ended.
+
+## Request flow
+
+```
+helmet → compression → static files and /app → rate limit → body parsers → sanitize
+→ session → passport → locals → currency → CSRF → routers → 404 → error handler
+```
+
+## Development and production
+
+| | React client | API and pages |
+|---|---|---|
+| Development | Vite on :5173 | Express on :8080; Vite forwards everything outside `/app` |
+| Docker, Render | built to `client/dist`, served by Express at `/app` | Express |
+| Vercel | **not built yet** (`buildCommand` is empty) | `api/index.js`; static files from `server/public` |
+
+Turn the client on for Vercel when its first page replaces an EJS page.
+
+## Decisions
+
+| Decision | Reason |
+|---|---|
+| Modular monolith | one developer, one deployment; modules can be split later |
+| React beside EJS | working, tested features stay live during the move |
+| JavaScript, not TypeScript | matches the existing code |
+| No state library | React context covers the current needs |
+| Session cookies, not JWT | already tested; nothing sensitive in browser storage |
+| Stays and bookings kept | they work; new modules are built beside them |

@@ -1,0 +1,53 @@
+<%# Listing card. Locals: listing, favourites (array of id strings), i (index), stayQs (optional "?checkIn=…" query) %>
+    <% const isFav=(favourites || []).includes(String(listing._id)); %>
+        <% const cover=(listing.image && listing.image.url) || FALLBACK_IMAGE; %>
+            <% const idx=(typeof i==='number' ? i : 0); %>
+                <% const sizes="(min-width: 1200px) 280px, (min-width: 700px) 33vw, (min-width: 480px) 50vw, 100vw" ; %>
+                    <article class="card reveal" style="--i: <%= idx %>">
+                        <div class="card-media skeleton">
+                            <a href="/listings/<%= listing._id %><%= typeof stayQs !== 'undefined' ? stayQs : '' %>"
+                                tabindex="-1" aria-hidden="true">
+                                <img src="<%= imgSrc(cover, 640) %>" <% if (imgSrcset(cover)) { %>srcset="<%=
+                                    imgSrcset(cover, [320, 480, 640, 960]) %>" sizes="<%= sizes %>"<% } %>
+                                            alt="<%= listing.title %>, <%= listing.location %>"
+                                                    width="640" height="480"
+                                                    <% if (idx < 3) { %>loading="eager" fetchpriority="<%= idx===0
+                                                            ? 'high' : 'auto' %>"<% } else { %>loading="lazy"<% } %>
+                                                                    decoding="async" data-fallback>
+                            </a>
+                            <span class="card-tag">
+                                <%= listing.category %>
+                            </span>
+                            <form class="fav-form"
+                                action="/listings/<%= listing._id %>/favourite?_csrf=<%= csrfToken %>" method="post">
+                                <button type="submit" class="fav-btn <%= isFav ? 'is-on' : '' %>" data-fav
+                                    aria-pressed="<%= isFav %>"
+                                    aria-label="<%= isFav ? 'Remove from favourites' : 'Save to favourites' %>">
+                                    <%- icon("heart") %>
+                                </button>
+                            </form>
+                        </div>
+                        <a class="card-body" href="/listings/<%= listing._id %><%= typeof stayQs !== 'undefined' ? stayQs : '' %>">
+                            <div class="card-row">
+                                <h3 class="card-title">
+                                    <%= listing.title %>
+                                </h3>
+                                <%# "New"=no reviews yet. Otherwise show the rating and how many reviews back it. %>
+                                    <% if (listing.reviewCount> 0) { %>
+                                        <span class="rating"
+                                            title="<%= listing.avgRating.toFixed(1) %> out of 5 from <%= listing.reviewCount %> review<%= listing.reviewCount === 1 ? '' : 's' %>"><%-
+                                                icon("star", "icon-fill" ) %>
+                                                <%= listing.avgRating.toFixed(1) %> <span class="rating-count">(<%=
+                                                            listing.reviewCount %>)</span></span>
+                                        <% } else { %>
+                                            <span class="rating rating-new" title="No reviews yet">New</span>
+                                            <% } %>
+                            </div>
+                            <p class="card-meta"><%- icon("pin") %>
+                                    <%= listing.location %>, <%= listing.country %>
+                            </p>
+                            <p class="card-price"><strong>
+                                    <%= money(listing.price, listing.currency) %>
+                                </strong> <span>/ night</span></p>
+                        </a>
+                    </article>

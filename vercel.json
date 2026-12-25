@@ -2,13 +2,37 @@
   "version": 2,
   "functions": {
     "api/index.js": {
-      "includeFiles": "views/**"
+      "includeFiles": "server/{src/views,public}/**",
+      "maxDuration": 15
     }
   },
+  "headers": [
+    {
+      "source": "/(css|js|fonts|vendor)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(favicon.svg|og-default.png|logo.svg|logo-dark.svg)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",
       "destination": "/api/index.js"
     }
-  ]
+  ],
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": "server/public"
 }

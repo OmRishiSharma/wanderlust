@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports: ["27017:27017"]
+    env:
+      TEST_MONGO_BASE: mongodb://127.0.0.1:27017/
+      E2E_MONGO_URL: mongodb://127.0.0.1:27017/wanderlust_e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Server and client tests
+        run: npm test
+      - name: Build the React client
+        run: npm run build:client
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+      - name: Accessibility, responsive and user-flow tests
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-artifacts
+          path: test-results/

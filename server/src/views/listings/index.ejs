@@ -1,0 +1,134 @@
+<% layout("layouts/main") %>
+<% block("scripts").append(`<script src="${asset('/js/maps.js')}" defer></script><script src="${asset('/js/map-index.js')}" defer></script>`) %>
+
+<section class="container page-head">
+    <div>
+        <h1>Explore stays</h1>
+        <p class="muted" role="status">
+            <%= pg.total %> stay<%= pg.total === 1 ? "" : "s" %><%= params.q ? ` matching “${params.q}”` : "" %><%= params.category ? ` in ${params.category}` : "" %><% if (params.checkIn) { %> available <%= params.checkIn %> → <%= params.checkOut %><% } %>
+        </p>
+    </div>
+    <div class="page-head-actions">
+        <button type="button" class="btn btn-ghost" data-filter-toggle data-initial-open="<%= activeFilters ? 'true' : 'false' %>" aria-expanded="<%= activeFilters ? 'true' : 'false' %>" aria-controls="filters">
+            <%- icon("sliders") %> Filters<% if (activeFilters) { %> <span class="badge"><%= activeFilters %></span><% } %>
+        </button>
+        <button type="button" class="btn btn-ghost" data-map-toggle aria-pressed="false" aria-controls="map-wrap" data-map-query="<%= mapParams %>">
+            <%- icon("map") %> <span>Map</span>
+        </button>
+    </div>
+</section>
+
+<section class="container">
+    <form id="filters" class="filters" action="/listings" method="get" data-range-form novalidate <%= activeFilters ? "" : "hidden" %>>
+        <label class="field">
+            <span>Search</span>
+            <input type="search" name="q" value="<%= params.q %>" maxlength="100" placeholder="Place, title or keyword">
+        </label>
+        <label class="field">
+            <span>Category</span>
+            <select name="category">
+                <option value="">All categories</option>
+                <% categories.forEach((c) => { %><option value="<%= c %>" <%= params.category === c ? "selected" : "" %>><%= c %></option><% }) %>
+            </select>
+        </label>
+        <label class="field">
+            <span>Check-in</span>
+            <input type="date" name="checkIn" value="<%= params.checkIn %>" min="<%= today %>" data-checkin>
+        </label>
+        <label class="field">
+            <span>Check-out</span>
+            <input type="date" name="checkOut" value="<%= params.checkOut %>" min="<%= today %>" data-checkout>
+        </label>
+        <label class="field">
+            <span>Guests</span>
+            <input type="number" name="guests" value="<%= params.guests %>" min="1" max="20" inputmode="numeric" placeholder="Any">
+        </label>
+        <label class="field">
+            <span>Min price</span>
+            <input type="number" name="minPrice" min="0" step="1" inputmode="numeric" value="<%= params.minPrice %>" placeholder="0" data-min-price aria-describedby="price-error">
+        </label>
+        <label class="field">
+            <span>Max price</span>
+            <input type="number" name="maxPrice" min="0" step="1" inputmode="numeric" value="<%= params.maxPrice %>" placeholder="Any" data-max-price aria-describedby="price-error">
+        </label>
+        <label class="field">
+            <span>Sort by</span>
+            <select name="sort">
+                <% Object.entries(sortLabels).forEach(([k, label]) => { %>
+                    <option value="<%= k %>" <%= params.sort === k ? "selected" : "" %>><%= label %></option>
+                <% }) %>
+            </select>
+        </label>
+        <p id="price-error" class="field-error filters-error" role="alert" data-price-error></p>
+        <div class="filters-actions">
+            <button class="btn btn-primary" type="submit">Apply</button>
+            <a class="btn btn-ghost" href="/listings">Reset</a>
+        </div>
+    </form>
+
+    <nav aria-label="Categories">
+        <ul class="chips">
+            <li><a class="chip <%= !params.category ? 'is-active' : '' %>" <%= !params.category ? 'aria-current=true' : '' %> href="<%= linkTo({ category: '', page: '' }) %>">All</a></li>
+            <% categories.forEach((c) => { %>
+                <li><a class="chip <%= params.category === c ? 'is-active' : '' %>" <%= params.category === c ? 'aria-current=true' : '' %> href="<%= linkTo({ category: c, page: '' }) %>">
+                    <%- icon(CATEGORY_ICONS[c] || "compass") %><%= c %>
+                </a></li>
+            <% }) %>
+        </ul>
+    </nav>
+
+    <div class="map-wrap" id="map-wrap" data-map-wrap hidden>
+        <div id="map" class="map" role="region" aria-label="Map of stays. A list of the same stays follows below."></div>
+        <p class="hint" data-map-status role="status" aria-live="polite"></p>
+    </div>
+
+    <% if (listings.length === 0) { %>
+        <div class="empty">
+            <%- icon("search", "icon-xl") %>
+            <h2 class="empty-title">No stays match<%= params.q ? ` “${params.q}”` : " your filters" %></h2>
+            <% if (suggestion) { %>
+                <p class="did-you-mean">Did you mean <a href="<%= suggestionUrl %>"><strong><%= suggestion %></strong></a>?</p>
+            <% } %>
+            <p>Try removing a filter, searching for something broader, or explore a category:</p>
+            <div class="row-gap">
+                <% categories.slice(0, 5).forEach((c) => { %><a class="chip" href="/listings?category=<%= c %>"><%- icon(CATEGORY_ICONS[c] || "compass") %><%= c %></a><% }) %>
+            </div>
+            <p><a class="btn btn-primary" href="/listings">Clear all filters</a></p>
+        </div>
+        <% if (popular.length) { %>
+            <h2 class="h3 mt-lg">Popular stays right now</h2>
+            <div class="grid">
+                <% popular.forEach((listing, i) => { %>
+                    <%- include("../partials/card", { listing, favourites, i, stayQs: "" }) %>
+                <% }) %>
+            </div>
+        <% } %>
+    <% } else { %>
+        <h2 class="sr-only">Stays</h2>
+        <div class="grid">
+            <% listings.forEach((listing, i) => { %>
+                <%- include("../partials/card", { listing, favourites, i, stayQs }) %>
+            <% }) %>
+        </div>
+    <% } %>
+
+    <% if (pg.pages > 1) { %>
+        <nav class="pagination" aria-label="Pagination">
+            <% if (pg.hasPrev) { %>
+                <a class="page-btn page-btn-nav" rel="prev" href="<%= linkTo({ page: pg.page - 1 > 1 ? pg.page - 1 : '' }) %>" aria-label="Previous page"><%- icon("left") %><span class="page-btn-label">Previous</span></a>
+            <% } else { %>
+                <span class="page-btn page-btn-nav is-disabled" aria-disabled="true"><%- icon("left") %><span class="page-btn-label">Previous</span></span>
+            <% } %>
+            <% pages.forEach((p) => { %>
+                <% if (p === "…") { %><span class="page-gap" aria-hidden="true">…</span>
+                <% } else if (p === pg.page) { %><span class="page-btn is-active" aria-current="page" aria-label="Page <%= p %>, current page"><%= p %></span>
+                <% } else { %><a class="page-btn" href="<%= linkTo({ page: p > 1 ? p : '' }) %>" aria-label="Page <%= p %>"><%= p %></a><% } %>
+            <% }) %>
+            <% if (pg.hasNext) { %>
+                <a class="page-btn page-btn-nav" rel="next" href="<%= linkTo({ page: pg.page + 1 }) %>" aria-label="Next page"><span class="page-btn-label">Next</span><%- icon("right") %></a>
+            <% } else { %>
+                <span class="page-btn page-btn-nav is-disabled" aria-disabled="true"><span class="page-btn-label">Next</span><%- icon("right") %></span>
+            <% } %>
+        </nav>
+    <% } %>
+</section>

@@ -1,8 +1,14 @@
 # Wanderlust
 
-A full-stack stay-booking app in the spirit of Airbnb. Guests can search, filter, save, book and review stays; hosts can list their own places with photos and a map location. Built with **Express 5, EJS, MongoDB and vanilla JavaScript**, with no front-end framework.
+A full-stack stay-booking app in the spirit of Airbnb. Guests search, filter, save, book and review stays; hosts list their own places with photo galleries and a map location. Built with **Express 5, MongoDB, EJS and React**. Wanderlust is growing into a travel planning platform: the stays features below are live, and a React client at `/app` is where new modules are built.
 
-> **Live demo:** _add your deployed URL here_ &nbsp;·&nbsp; **Demo login:** `demo_guest` / `Wanderlust#123`
+> **Live demo:** https://wanderlust-ashy-five.vercel.app &nbsp;·&nbsp; **Demo login:** `demo_guest` / `Wanderlust#123`
+
+| Quality gate (mobile, production build) | Result |
+|---|---|
+| Lighthouse Performance / Accessibility / Best Practices / SEO | **93-99 / 100 / 100 / 100** |
+| axe WCAG 2.2 AA violations (public + logged-in pages, light + dark) | **0** |
+| Automated tests | **117 server + 5 client + 27 browser**, all green |
 
 ## Screenshots
 
@@ -14,116 +20,95 @@ _Add screenshots to `docs/` and link them here._
 
 ## Features
 
-- **Accounts & roles:** sign up / log in / log out (Passport + hashed passwords), `user` and `admin` roles, redirect back to the page you came from after login.
-- **Ownership & permissions:** only the host (or an admin) can edit or delete a listing; only an author can delete their review.
-- **Search, filter, sort, paginate:** full-text-style search, category chips, price range, four sort orders, 12 per page, all shareable by URL.
-- **Image upload:** drag-in file upload with preview and validation (type and 5 MB limit). Stored on Cloudinary when configured, otherwise on local disk.
-- **Maps:** each listing is geocoded (OpenStreetMap Nominatim, no API key) and shown on a Leaflet map. The Explore page has a map of the current results.
-- **Ratings & reviews:** accessible star input, average and count on every card, rating histogram, one review per guest per listing.
-- **Favourites:** heart button with instant (AJAX) toggle that degrades to a normal form post.
-- **Bookings:** date picker with live availability and price, server-side overlap protection, "Your trips" page, cancellation by guest or host.
-- **Design system:** CSS custom-property tokens, light and dark themes (remembers your choice, respects the OS setting), responsive down to small phones.
-- **Motion:** page and cross-document view transitions, staggered scroll-reveal, image shimmer skeletons, toasts, heart pop, count-up stats, animated rating bars. All of it is disabled by `prefers-reduced-motion`.
-- **Accessibility:** semantic landmarks, skip link, labelled inputs, visible focus, `aria-live` toasts, keyboard-operable star rating and dialogs.
-- **Security:** Helmet + strict CSP, CSRF tokens on every state-changing request, rate limiting (stricter on auth), secure session cookies and a MongoDB session store, Joi validation with unknown-field stripping, regex-escaped search, same-site-only redirects.
+- **Accounts:** sign up, log in with username *or* email, "Continue with Google" (Firebase), email verification, password reset by emailed one-time link, profile with avatar. Roles: `user`, `admin`. After login you land back where you were (`?next=`, open-redirect safe).
+- **Search, filter, sort, paginate:** multi-word and partial-word search, typo-tolerant "did you mean", category chips, price range, **dates + guests (hides stays that are booked)**, four sort orders, 12 per page. Every URL is canonical: bad input is 301-redirected to the normalised URL.
+- **Listings:** 1-10 photos with a gallery (grid / swipe carousel / fullscreen lightbox with keyboard navigation), amenities, per-listing currency, host card, owner-only edit/delete.
+- **Maps:** listing map and a results map that fetch only the visible area (`bbox` API) with marker clustering. Leaflet and tiles load only when a map is opened.
+- **Bookings:** live availability and price in the booking box, atomic double-booking protection (unique night slots), trips page, cancellation by guest or host.
+- **Reviews:** only after a completed stay, one per guest, accessible star input, histogram, average recalculated on delete.
+- **Favourites** with instant (AJAX) toggle that also works without JavaScript and returns you to the same page after login.
+- **Currency switcher** (INR / USD / EUR) with cached live exchange rates and a built-in fallback.
+- **Design system:** CSS tokens, light/dark themes without a flash, view transitions, skeleton shimmer, toasts, responsive from 320 px up. Motion is disabled by `prefers-reduced-motion`, and content is always visible without JavaScript.
+- **Security:** strict CSP, CSRF on every write, rate limits, account lockout with back-off, session regeneration, hashed one-time tokens, magic-byte image checks, Joi validation, `$`-key sanitising, strict ID validation. No secrets in code.
+- **SEO:** https canonicals, `rel=prev/next`, JSON-LD (WebSite + SearchAction, LodgingBusiness with rating/offers, BreadcrumbList), Open Graph/Twitter images, sitemap, robots, noindex on private and faceted pages.
 
 ## Tech stack
 
 | Layer | Tools |
 |---|---|
-| Server | Node 20+, Express 5, EJS + ejs-mate layouts |
-| Database | MongoDB (Atlas or local) with Mongoose 9 |
-| Auth | Passport (local), passport-local-mongoose, express-session + connect-mongo |
+| Server | Node 22.22+, Express 5, EJS + ejs-mate |
+| Client | React 19, React Router, Vite |
+| Database | MongoDB (Atlas or local), Mongoose 9, 2dsphere geo index |
+| Auth | Passport (local), passport-local-mongoose, Firebase (Google), express-session + connect-mongo |
 | Validation | Joi |
-| Uploads | Multer (memory) → Cloudinary or local disk |
-| Maps | Leaflet + OpenStreetMap tiles, Nominatim geocoding |
+| Uploads | Multer → Cloudinary (or local disk off-Vercel) |
+| Maps | Leaflet + markercluster (vendored), Esri tiles, Nominatim geocoding |
 | Security / perf | Helmet, express-rate-limit, compression |
-| Tests | Node's built-in test runner (`node:test`) |
+| Tests | `node:test`, Vitest, Playwright, axe-core |
 
-## Project structure
-
-```
-app.js              Express app (middleware, security, routes). Exported for tests.
-server.js           Connects to MongoDB and starts listening (graceful shutdown).
-config/             Environment-driven configuration.
-models/             Mongoose models: User, Listing, Review, Booking.
-controllers/        Request handlers (listings, reviews, bookings, users).
-routes/             URL → controller wiring (pages, listings, users).
-middleware/         auth guards, CSRF, validation, error handling.
-utils/              Pure helpers: booking rules, search parsing, pagination, geocoding, uploads, view helpers.
-schemas.js          Joi schemas.
-views/              EJS: layouts/, partials/, pages/, listings/, auth/, bookings/.
-public/             css/main.css (design system), js/ (progressive enhancement), favicon.
-seeds/              Demo data + seed script.
-tests/              Unit and HTTP tests.
-```
+See [ARCHITECTURE.md](ARCHITECTURE.md) for routes, data model and request flow, [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for code standards, and [CHANGELOG.md](CHANGELOG.md) for what changed and what is still open.
 
 ## Getting started
 
 ```bash
 npm install
-cp .env.example .env      # then edit the values (see below)
-npm run seed              # loads 29 demo stays, demo users and reviews
-npm run dev               # http://localhost:8080
+cp .env.example .env      # set MONGO_URL and SESSION_SECRET (see below)
+npm run seed              # 37 stays, 21 demo users, 100+ reviews, upcoming bookings
+npm run dev               # pages on http://localhost:8080, React on http://localhost:5173/app/
 ```
 
-`npm run seed` geocodes locations politely (1 request per second, then caches them in `seeds/geo-cache.json`). Use `npm run seed:fast` to skip geocoding. **Seeding wipes listings, reviews and bookings.**
+`npm run seed` **wipes listings, reviews and bookings** in the target database. Use `npm run seed:fast` to skip geocoding of new places.
 
-### Environment variables
+### Environment variables (see [.env.example](.env.example))
 
 | Name | Required | Purpose |
 |---|---|---|
-| `MONGO_URL` | yes | MongoDB connection string (local or Atlas) |
-| `SESSION_SECRET` | yes | Long random string used to sign session cookies |
-| `PORT` | no | Defaults to `8080` |
-| `NODE_ENV` | no | `production` enables secure cookies and caching |
-| `BASE_URL` | no | Public site URL for the sitemap and canonical links |
-| `CLOUDINARY_CLOUD_NAME` / `_API_KEY` / `_API_SECRET` | no | Enable Cloudinary image storage (falls back to `public/uploads`) |
-| `SEED_ADMIN_PASSWORD` | no | If set, `npm run seed` also creates an `admin` user |
+| `MONGO_URL` | yes | MongoDB connection string (URL-encode special characters in the password) |
+| `SESSION_SECRET` | **yes in production** | Signs session cookies; the app refuses to start in production without it |
+| `BASE_URL` | recommended | Public site URL for canonicals, sitemap, emails |
+| `CLOUDINARY_*` | for uploads on Vercel | Without it, photo/avatar uploads are disabled on Vercel (read-only filesystem) |
+| `RESEND_API_KEY`, `MAIL_FROM` | for email | Password reset / verification. If empty, emails print to the server console |
+| `FIREBASE_*` | for Google sign-in | Hidden when not configured |
+| `SESSION_SECRET_PREVIOUS` | no | Rotate the secret without logging users out |
 
-### Demo accounts (created by the seed)
+### Demo accounts (created by the seed; password `Wanderlust#123`)
 
-| Username | Password | Notes |
-|---|---|---|
-| `demo_guest` | `Wanderlust#123` | Use this one to book and review |
-| `demo_host` | `Wanderlust#123` | Owns every seeded listing |
+`demo_guest` (2 finished stays to review, 1 upcoming trip, 4 favourites) and the hosts `priya.sharma`, `marcus_t`, `elena.rossi`, `sam_okafor`, `hannah.berg`, `diego_m`, `aarav.mehta`, `lucy.ward`. Set `SEED_ADMIN_PASSWORD` to also create an `admin`.
 
 ## Scripts
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Start with auto-reload (nodemon) |
-| `npm start` | Production start |
-| `npm test` | Run the test suite |
+| `npm run dev` / `npm start` | Server and client with reload / production server |
+| `npm run build:client` | Build the React app into `client/dist` |
+| `npm run lint` | ESLint for server, client and tests |
+| `npm test` | 117 server and 5 client tests (needs a local MongoDB; creates and drops `wanderlust_test_*` databases) |
+| `npm run test:e2e` | 27 Playwright tests (build the client first): axe, responsive (320-1440 px), console errors, user flows. Needs `npx playwright install chromium` once |
 | `npm run seed` / `seed:fast` | Reset and load demo data |
+| `npm run migrate:images` | One-off: copy each legacy single `image` into the new `images[]` gallery (idempotent) |
+| `npm run migrate:slots` | One-off: create night slots for bookings made before atomic booking existed |
+| `npm run og-image` | Regenerate `public/og-default.png` |
 
-## Booking data model
+## Booking model and double-booking protection
 
-```
-Booking { listing, guest, checkIn, checkOut, guests, nights,
-          pricePerNight (snapshot), totalPrice, status: confirmed | cancelled }
-```
+A stay is the half-open range `[checkIn, checkOut)` of UTC dates, so one guest can check out the day another checks in; two stays clash when `existing.checkIn < new.checkOut && existing.checkOut > new.checkIn`. That rule is a pure, unit-tested function (`server/src/modules/bookings/booking.rules.js`) mirrored in the browser for instant feedback.
 
-A stay is a **half-open range `[checkIn, checkOut)`** of UTC dates, so one guest can check out the same day the next checks in. Two stays clash when:
+Overlap is prevented **atomically by the database**: each booking claims one `BookingNight` document per night and a unique `(listing, night)` index rejects any collision, even between simultaneous requests (a check-then-insert let 18 of 20 simultaneous requests through in a test). Failed attempts roll back; cancelling frees the nights. No transactions or replica set required.
 
-```
-existing.checkIn < requested.checkOut  AND  existing.checkOut > requested.checkIn
-```
+## Testing and quality gates
 
-The rule lives in one pure, unit-tested module (`utils/booking.js`) and is mirrored in the browser for instant feedback (`public/js/listing-show.js`). Stays are limited to 30 nights and cannot start in the past. Prices are snapshotted so later price changes don't alter existing bookings.
-
-**Double-booking protection is atomic.** A check-then-insert is racy (in a test, 18 of 20 simultaneous identical requests got through), and transactions alone don't fix it because concurrent inserts of *different* documents don't conflict. Instead, every booking claims one `BookingNight { listing, night, booking }` document per night, and a **unique index on `(listing, night)`** lets MongoDB itself reject any overlap (`services/bookings.js`). If any night is taken, the half-made booking is rolled back. Cancelling frees the nights. It works on standalone MongoDB as well as Atlas, no replica set required. `tests/booking-concurrency.test.js` fires 20 simultaneous bookings, partially overlapping ranges, and real concurrent HTTP requests from two logged-in users, and checks only one wins.
-
-If you have bookings from before this change, run `npm run migrate:slots` once to create their night slots.
+* `npm test` covers search/redirect normalisation, pagination, auth (login by email, lockout, reset, session fixation, Firebase linking), reviews (eligibility, XSS, recalculation), bookings (every edge case and a concurrency race), uploads (size, type, count, cascade deletes), currency, SEO/structured data, CSP, rate limits and the migration.
+* `npm run test:e2e` drives a real browser: WCAG 2.2 AA via axe in both themes, no horizontal scroll and no console errors at five widths, keyboard focus, lightbox, lazy maps, optimistic favourites, booking and cancellation.
+* Lighthouse numbers above were measured on the production build with mobile emulation. To reproduce: `NODE_ENV=production LOCAL_HTTP=1 node server/src/server.js` then `npx lighthouse http://localhost:8080`.
 
 ## Deployment
 
-**Render (free tier):** push the repo, create a Blueprint from `render.yaml`, and set `MONGO_URL` (Atlas), `BASE_URL` and optionally the Cloudinary keys. In Atlas, allow the host's IPs under *Network Access*.
-
+**Vercel** (current): set `MONGO_URL`, **`SESSION_SECRET`**, `BASE_URL`, and (for uploads) `CLOUDINARY_*`; allow Vercel's IPs in Atlas *Network Access*. `vercel.json` rewrites everything to `api/index.js` and sets long cache headers for hashed assets.
 **Docker:** `docker build -t wanderlust . && docker run -p 8080:8080 --env-file .env wanderlust`
+**Render:** use `render.yaml`.
 
-Health check: `GET /healthz`. SEO: `GET /sitemap.xml`, `GET /robots.txt`.
+Health check: `GET /healthz`.
 
-## Ideas for next
+## Roadmap
 
-A host dashboard with earnings and booking charts, host-approval booking requests, payments, and image galleries with multiple photos per listing.
+Per the upgrade brief, next up are the Tier 1 features: availability calendar with a payment flow (test mode), host dashboard, trips with receipts, wishlists, map-based search, followed by messaging, notifications, richer reviews, admin panel, PWA and i18n.

@@ -1,0 +1,65 @@
+# Changelog
+
+## v2.0.0 (in progress): Phase 2, restructure
+
+* Backend moved to `server/` and split into feature modules; business logic moved out of controllers into services.
+* New React client in `client/` (served at `/app`) with sign up, log in, log out and a protected dashboard.
+* New JSON API under `/api/v1` with one error shape.
+* Data models for destinations, trips, itinerary days, expenses and posts (no screens yet).
+* ESLint, Prettier, EditorConfig, npm workspaces; CI now lints and builds the client.
+* **Security:** Google sign-in replaces the password and ends the sessions of an account that had never verified its email.
+* **Fixed:** static files no longer count towards the rate limit; the two failing tests.
+* **Requires Node 22.22 or newer.**
+
+## v1.1.0: audit fixes, security and performance (branch `v1.1`)
+
+Everything below has an automated test (106 server tests, 27 browser tests) unless marked otherwise.
+Brief item numbers refer to "Wanderlust: Upgrade Brief", section 1.
+
+### Fixed (brief §1)
+* **#1 http:// URLs**: `trust proxy` + `BASE_URL`; canonical, `og:url`, sitemap `<loc>`s and robots `Sitemap:` are now https.
+* **#2 Pagination a11y**: visible "Previous/Next" text, `aria-label`, `rel=prev/next`, `aria-current`, disabled ends, `<link rel="prev|next">`.
+* **#3-#5 Query hygiene**: invalid `page`, unknown `category`/`sort`, negative/non-numeric prices and `min > max` are **301-redirected to the normalised URL** (min/max swapped). Canonical keeps the page number.
+* **#6 Search**: multi-word, partial-word and category matching; on zero results a typo-tolerant **"Did you mean"**, popular stays and category links. (No Atlas Search needed; see "Not done".)
+* **#7 OG/Twitter images** on every page (branded 1200x630 default, per-listing photo on detail pages).
+* **#8 Structured data**: `WebSite`+`SearchAction`, `LodgingBusiness` (`aggregateRating`, `offers`, geo, amenities), `BreadcrumbList`.
+* **#9 Private pages**: `X-Robots-Tag: noindex`, 302 to `/login?next=…`, login returns you there; `next` is validated (no open redirects).
+* **#10 Hero search** now has dates + guests; they filter by real availability and pre-fill the booking box.
+* **#11 Gallery**: 1-10 photos per listing; grid (desktop), swipe carousel (mobile), fullscreen lightbox with keyboard navigation; **migration** `npm run migrate:images` (idempotent; legacy listings keep working without it).
+* **#12 Scroll-reveal** no longer hides content: visible by default, only below-the-fold blocks animate, 3 s fail-safe, hero never animated, respects reduced motion.
+* **#13 Currency**: per-listing base currency + INR/USD/EUR switcher with cached live rates and fallback; realistic prices.
+* **#14 Seeder** rewritten: 8 hosts and 13 guests with names/bios/join dates, 37 stays (incl. 8 in India), amenities, multi-photo galleries, 100+ unique reviews with varied ratings/dates, each backed by a completed stay.
+* **#15 Auth**: log in with username **or** email (case-insensitive), password reset by emailed single-use hashed token (1 h), optional email verification.
+* **#16 Avatars**: upload (Cloudinary/disk) with coloured-initials fallback, profile page.
+* **#17 "New" badge** now means "no reviews yet" (documented in the card tooltip); detail page says "No reviews yet".
+* **#18 Images**: `srcset`/`sizes`, WebP/AVIF via `auto=format`, explicit dimensions, only the first card eager, hero `fetchpriority=high`.
+* **#19 Leaflet** (JS, CSS, tiles) loads only when a map is opened. Esri attribution included.
+* **#20 Map API**: `/api/listings/map?bbox=…` returns only visible markers (2dsphere index), clustered with `leaflet.markercluster`.
+* **#21 Delivery**: content-hashed asset URLs with 1-year immutable caching, self-hosted subset fonts, compression, Vercel cache headers.
+* **#22 Vercel**: cached Mongo connection, session store reuses it, 503 page when the DB is unreachable, uploads degrade gracefully without Cloudinary.
+
+### Security (brief §2)
+* **Removed the hard-coded session-secret fallback.** Production now refuses to start without `SESSION_SECRET`; `SESSION_SECRET_PREVIOUS` supports rotation.
+* **Firebase sign-in no longer trusts unverified emails** (it could previously log someone into another user's account).
+* CSP tightened: no inline event handlers (`script-src-attr 'none'`), Google Fonts removed. `Referrer-Policy: same-origin`.
+* Account lockout with exponential back-off; rate limits on login, signup, password reset, verification, reviews and bookings.
+* `$`-key sanitising, strict ObjectId validation on every route, magic-byte image checks, upload count/size limits, 5xx errors never leak internals.
+
+### Behaviour changes to know about
+* **Reviews require a completed stay** (confirmed booking whose check-out date has passed).
+* Edit form no longer pre-fills an image URL; the gallery editor handles remove/cover/add.
+* Booking pages show prices in the visitor's chosen currency; trips show each booking in its own currency.
+* Colour tokens: text-bearing coral uses darker AA-safe variants (`--btn-bg`, `--accent-text`); the bright brand coral is reserved for decoration.
+
+### Quality gates (measured locally, production build, mobile emulation, throttled)
+* axe (WCAG 2.2 AA): **0 violations** on all public and logged-in pages, light and dark.
+* Lighthouse: Performance 93-99, Accessibility 100, Best Practices 100, SEO 100 (login 66 by design: `noindex`).
+* No horizontal scroll and no console errors at 320 / 375 / 768 / 1024 / 1440 px.
+
+### Not done in this phase (still open)
+* §3 features (calendar, payments, host dashboard, wishlists, messaging, i18n, PWA, admin panel, AI): **not started**; the brief orders them after v1.1.
+* §6 tooling: ESLint/Prettier/Husky, pino, Sentry, Lighthouse-in-CI. A GitHub Actions workflow for tests exists but has **not been run**.
+* CSS/JS are served unminified (≈15 KB gzipped CSS); a build step would save a few KB.
+* In-memory rate-limit counters are per serverless instance; use a shared store (e.g. Upstash Redis) for hard guarantees on Vercel.
+* Text search is regex-based; at larger scale move to MongoDB Atlas Search with fuzzy matching.
+* Lighthouse was not run against the live Vercel URL.

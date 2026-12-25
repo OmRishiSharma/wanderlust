@@ -1,0 +1,21 @@
+const { defineConfig } = require("@playwright/test");
+
+const PORT = 8301;
+const E2E_DB = process.env.E2E_MONGO_URL || "mongodb://127.0.0.1:27017/wanderlust_e2e";
+
+module.exports = defineConfig({
+    testDir: "./e2e",
+    timeout: 60_000,
+    workers: 1, // one shared, seeded database
+    retries: 0,
+    reporter: [["list"]],
+    globalSetup: "./e2e/global-setup.js",
+    use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure", screenshot: "only-on-failure" },
+    webServer: {
+        command: "node server/src/server.js",
+        port: PORT,
+        timeout: 60_000,
+        reuseExistingServer: false,
+        env: { PORT: String(PORT), MONGO_URL: E2E_DB, SESSION_SECRET: "e2e-only-secret", NODE_ENV: "development" },
+    },
+});

@@ -1,50 +1,40 @@
 {
   "name": "wanderlust",
-  "version": "1.0.0",
-  "description": "Wanderlust: a full-stack rental listings app built with Express, EJS and MongoDB.",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js",
-    "dev": "nodemon server.js",
-    "seed": "node seeds/index.js",
-    "seed:fast": "node seeds/index.js --no-geocode",
-    "test": "node --test \"tests/*.test.js\"",
-    "migrate:slots": "node seeds/backfill-slots.js"
-  },
-  "engines": {
-    "node": ">=20"
-  },
-  "keywords": [
-    "express",
-    "mongodb",
-    "ejs",
-    "listings"
-  ],
-  "author": "",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Wanderlust: travel discovery, planning and booking. Express API, server-rendered stays pages and a React client.",
   "license": "ISC",
-  "type": "commonjs",
-  "dependencies": {
-    "cloudinary": "^2.11.0",
-    "compression": "^1.8.2",
-    "connect-flash": "^0.1.1",
-    "connect-mongo": "^6.0.0",
-    "dotenv": "^18.0.10",
-    "ejs": "^5.0.1",
-    "ejs-mate": "^4.0.0",
-    "express": "^5.2.1",
-    "express-rate-limit": "^8.7.5",
-    "express-session": "^1.19.0",
-    "helmet": "^8.3.0",
-    "joi": "^18.1.2",
-    "leaflet": "^1.9.4",
-    "method-override": "^3.0.0",
-    "mongoose": "^9.3.3",
-    "multer": "^2.5.0",
-    "passport": "^0.7.0",
-    "passport-local": "^1.0.0",
-    "passport-local-mongoose": "^9.1.0"
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n server,client \"npm run dev -w server\" \"npm run dev -w client\"",
+    "start": "npm start -w server",
+    "build:client": "npm run build -w client",
+    "test": "npm test -w server && npm test -w client",
+    "test:e2e": "playwright test --grep-invert \"collect axe\"",
+    "a11y:report": "playwright test e2e/collect-a11y.spec.js",
+    "lint": "eslint .",
+    "format": "prettier --write",
+    "seed": "npm run seed -w server",
+    "seed:fast": "npm run seed:fast -w server",
+    "migrate:slots": "npm run migrate:slots -w server",
+    "migrate:images": "npm run migrate:images -w server",
+    "og-image": "npm run og-image -w server"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
+    "concurrently": "^10.0.0",
+    "eslint": "^10.0.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.0.0",
+    "jsdom": "^29.1.1",
+    "prettier": "^3.10.3"
   }
 }

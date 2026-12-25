@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <% const pageTitle = title ? `${title} · Wanderlust` : "Wanderlust · Find your next stay"; %>
+    <title><%= pageTitle %></title>
+    <meta name="description" content="<%= description %>">
+    <meta name="theme-color" content="#fe424d">
+    <% if (noindex) { %><meta name="robots" content="noindex, follow"><% } %>
+    <link rel="canonical" href="<%= canonical %>">
+    <% if (relPrev) { %><link rel="prev" href="<%= relPrev %>"><% } %>
+    <% if (relNext) { %><link rel="next" href="<%= relNext %>"><% } %>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Wanderlust">
+    <meta property="og:url" content="<%= canonical %>">
+    <meta property="og:title" content="<%= pageTitle %>">
+    <meta property="og:description" content="<%= description %>">
+    <meta property="og:image" content="<%= ogImage %>">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<%= pageTitle %>">
+    <meta name="twitter:description" content="<%= description %>">
+    <meta name="twitter:image" content="<%= ogImage %>">
+
+    <script src="<%= asset('/js/theme-init.js') %>"></script>
+    <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+    <link rel="stylesheet" href="<%= asset('/css/main.css') %>">
+    <meta name="csrf-token" content="<%= csrfToken %>">
+    <% jsonLd.forEach((item) => { %><script type="application/ld+json"><%- json(item) %></script>
+    <% }) %>
+    <%- block("head").toString() %>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <%- include("../partials/icons") %>
+    <%- include("../partials/navbar") %>
+
+    <main id="main" class="page" tabindex="-1">
+        <%- body %>
+    </main>
+
+    <%- include("../partials/footer") %>
+    <%- include("../partials/toasts") %>
+    <%- include("../partials/confirm") %>
+
+    <script src="<%= asset('/js/main.js') %>" defer></script>
+    <%- block("scripts").toString() %>
+</body>
+</html>

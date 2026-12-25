@@ -1,0 +1,43 @@
+const mongoose = require("mongoose");
+const passportLocalMongoose = require("passport-local-mongoose");
+const { Schema } = mongoose;
+
+const userSchema = new Schema(
+    {
+        email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+        role: { type: String, enum: ["user", "admin"], default: "user" },
+        displayName: { type: String, trim: true, maxlength: 60 },
+        bio: { type: String, trim: true, maxlength: 500 },
+        avatar: { url: String, filename: String },
+        favourites: [{ type: Schema.Types.ObjectId, ref: "Listing" }],
+
+        // Email verification (optional: unverified users can still use the site).
+        emailVerified: { type: Boolean, default: false },
+        // Only SHA-256 hashes of one-time tokens are stored; the raw token lives only in the email link.
+        verifyTokenHash: { type: String, select: false },
+        verifyExpires: { type: Date, select: false },
+        resetTokenHash: { type: String, select: false },
+        resetExpires: { type: Date, select: false },
+    },
+    { timestamps: true }
+);
+
+userSchema.plugin(passportLocalMongoose.default || passportLocalMongoose, {
+    usernameCaseInsensitive: true, // "Maya" and "maya" are the same account
+    limitAttempts: true, // built-in lockout with exponentially growing delay
+    maxAttempts: 8,
+    unlockInterval: 60 * 1000, // first lock lasts ~1 min and grows with each further failure
+    errorMessages: {
+        UserExistsError: "That username is already taken.",
+        IncorrectPasswordError: "Incorrect username or password.",
+        IncorrectUsernameError: "Incorrect username or password.",
+        TooManyAttemptsError: "Too many failed attempts. This account is temporarily locked. Try again in a few minutes or reset your password.",
+        AttemptTooSoonError: "Too many failed attempts. This account is temporarily locked. Try again in a few minutes or reset your password.",
+    },
+});
+
+userSchema.virtual("name").get(function name() {
+    return this.displayName || this.username;
+});
+
+module.exports = mongoose.model("User", userSchema);

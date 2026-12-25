@@ -1,0 +1,16 @@
+<% layout("layouts/main") %>
+<section class="auth auth-single">
+    <div class="auth-panel">
+        <form class="auth-card" action="/forgot?_csrf=<%= csrfToken %>" method="post" novalidate data-validate>
+            <h1>Reset your password</h1>
+            <p class="muted">Enter the email you signed up with and we'll send you a link to choose a new password.</p>
+            <div class="field">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" autocomplete="email" aria-describedby="email-error" required autofocus>
+                <p class="field-error" id="email-error">Enter a valid email address.</p>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit" data-loading-text="Sending…">Send reset link</button>
+            <p class="muted center"><a href="/login">Back to log in</a></p>
+        </form>
+    </div>
+</section>

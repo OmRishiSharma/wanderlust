@@ -1,0 +1,22 @@
+<% const l = b.listing; %>
+<li class="trip reveal" style="--i: <%= i %>">
+    <% if (l) { %>
+        <a class="trip-img skeleton" href="/listings/<%= l._id %>" tabindex="-1" aria-hidden="true"><img src="<%= imgSrc((l.image && l.image.url) || FALLBACK_IMAGE, 480) %>" alt="" loading="lazy" decoding="async" width="200" height="150" data-fallback></a>
+    <% } %>
+    <div class="trip-body">
+        <h3><% if (l) { %><a href="/listings/<%= l._id %>"><%= l.title %></a><% } else { %>Listing removed<% } %></h3>
+        <% if (l) { %><p class="muted"><%- icon("pin") %><%= l.location %>, <%= l.country %></p><% } %>
+        <p><%- icon("calendar") %><%= fmtDate(b.checkIn) %> → <%= fmtDate(b.checkOut) %> · <%= b.nights %> night<%= b.nights > 1 ? "s" : "" %> · <%= b.guests %> guest<%= b.guests > 1 ? "s" : "" %></p>
+        <%# A booking is paid in the listing's own currency, so show it in that currency (no conversion). %>
+        <p><strong><%= moneyIn(b.totalPrice, b.currency || "INR") %></strong> <span class="muted">total</span>
+            <% if (b.status === "cancelled") { %><span class="badge badge-muted">Cancelled</span><% } else if (!upcoming) { %><span class="badge badge-muted">Completed</span><% } else { %><span class="badge badge-ok">Confirmed</span><% } %>
+        </p>
+    </div>
+    <% if (upcoming) { %>
+        <form action="/bookings/<%= b._id %>?_method=DELETE&_csrf=<%= csrfToken %>" method="post" data-confirm="Cancel this booking?">
+            <button class="btn btn-danger-ghost btn-sm" type="submit">Cancel</button>
+        </form>
+    <% } else if (b.status === "confirmed" && l) { %>
+        <a class="btn btn-ghost btn-sm" href="/listings/<%= l._id %>#reviews">Leave a review</a>
+    <% } %>
+</li>
