@@ -22,6 +22,7 @@
     "format": "prettier --write",
     "seed": "npm run seed -w server",
     "seed:fast": "npm run seed:fast -w server",
+    "seed:destinations": "npm run seed:destinations -w server",
     "migrate:slots": "npm run migrate:slots -w server",
     "migrate:images": "npm run migrate:images -w server",
     "og-image": "npm run og-image -w server"

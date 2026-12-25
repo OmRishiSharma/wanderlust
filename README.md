@@ -54,6 +54,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for routes, data model and request flow, 
 npm install
 cp .env.example .env      # set MONGO_URL and SESSION_SECRET (see below)
 npm run seed              # 37 stays, 21 demo users, 100+ reviews, upcoming bookings
+npm run seed:destinations # destination guide only; safe to run on existing data
 npm run dev               # pages on http://localhost:8080, React on http://localhost:5173/app/
 ```
 

@@ -13,6 +13,7 @@ const { validateStay, startOfTodayUTC } = require("../src/modules/bookings/booki
 const { geocode } = require("../src/services/geocode");
 const { data: baseListings } = require("./data");
 const C = require("./content");
+const { seedDestinations } = require("./destinations");
 
 const DEMO_PASSWORD = "Wanderlust#123";
 const CACHE_FILE = path.join(__dirname, "geo-cache.json");
@@ -217,6 +218,8 @@ async function main() {
     }
     await User.updateOne({ _id: demoGuest._id }, { $set: { favourites: shuffle(fresh).slice(0, 4).map((l) => l._id) } });
     console.log(`Created ${upcoming} upcoming bookings.`);
+
+    console.log(`Destination guide: ${await seedDestinations()} destinations.`);
 
     console.log("\nDemo accounts (password for all: " + DEMO_PASSWORD + ")");
     console.log("  guest: demo_guest   (has 2 completed stays to review, 1 upcoming trip, 4 favourites)");

@@ -10,6 +10,7 @@ const userSchema = new Schema(
         bio: { type: String, trim: true, maxlength: 500 },
         avatar: { url: String, filename: String },
         favourites: [{ type: Schema.Types.ObjectId, ref: "Listing" }],
+        savedDestinations: [{ type: Schema.Types.ObjectId, ref: "Destination" }],
 
         // Email verification (optional: unverified users can still use the site).
         emailVerified: { type: Boolean, default: false },

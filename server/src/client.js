@@ -9,6 +9,7 @@ const DIST = path.join(__dirname, "..", "..", "client", "dist");
 function mount(app, dist = DIST) {
     const index = path.join(dist, "index.html");
     if (!fs.existsSync(index)) return;
+    app.locals.hasClient = true; // the server-rendered navbar then links to the new screens
     // Vite puts a content hash in asset file names, so they can be cached for good.
     app.use("/app/assets", express.static(path.join(dist, "assets"), { immutable: true, maxAge: "1y", fallthrough: false }));
     app.use("/app", express.static(dist, { index: false }));

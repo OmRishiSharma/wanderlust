@@ -52,7 +52,8 @@ docs/                   audit and contributor guide
 | bookings | Live | models, date rules, service |
 | reviews | Live | model, service, ownership guard |
 | web | Live | privacy, terms, health, robots, sitemap |
-| destinations, trips, itinerary, expenses, community | Model only | routes and services arrive with their phases |
+| destinations | Model, service, JSON API | ratings are aggregated from stay reviews by country |
+| trips, itinerary, expenses, community | Model only | routes and services arrive with their phases |
 | ai | Not started | Phase 7 |
 
 A module uses these file names, adding only what it needs:

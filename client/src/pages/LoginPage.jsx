@@ -14,6 +14,7 @@ export default function LoginPage() {
     if (user) return <Navigate to={from} replace />;
 
     return (
+        <div className="container">
         <Card title="Log in">
             <form onSubmit={submit}>
                 <Alert>{error}</Alert>
@@ -27,5 +28,6 @@ export default function LoginPage() {
                 </p>
             </form>
         </Card>
+        </div>
     );
 }

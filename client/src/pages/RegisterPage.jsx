@@ -13,6 +13,7 @@ export default function RegisterPage() {
     if (user) return <Navigate to={PATHS.dashboard} replace />;
 
     return (
+        <div className="container">
         <Card title="Create your account">
             <form onSubmit={submit}>
                 <Alert>{error}</Alert>
@@ -24,5 +25,6 @@ export default function RegisterPage() {
                 </Button>
             </form>
         </Card>
+        </div>
     );
 }

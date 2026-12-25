@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.0.0 (in progress): Phase 3, UI/UX redesign
+
+- New design system for the React app: ink-teal, coral and sand palette in light and dark, Fraunces and Plus Jakarta Sans, spacing, radius and shadow tokens, buttons, fields, cards, modal, toasts, skeletons, responsive navigation.
+- New screens at `/app`: home, explore, destination guide, dashboard and the WanderAI planner.
+- **WanderAI is a preview.** It arranges a destination's listed highlights into days by rule; no AI model is connected until Phase 7.
+- "Trending places" is an editorial order, not measured popularity. Daily costs are rough estimates. Destination ratings and reviews come from real reviews of stays in the same country.
+- API: `GET /api/v1/destinations`, `GET /api/v1/destinations/:slug`, `POST /api/v1/destinations/:slug/save`, `GET /api/v1/me/dashboard`.
+- 18 destinations, added with `npm run seed:destinations` (adds or updates only; deletes nothing).
+- Server-rendered pages use the same palette and link to the new screens when the client is built.
+
 ## v2.0.0 (in progress): Phase 2, restructure
 
 * Backend moved to `server/` and split into feature modules; business logic moved out of controllers into services.

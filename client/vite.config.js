@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => {
         // The React app lives under /app; Express still serves every other page.
         base: "/app/",
         plugins: [react()],
+        build: { assetsInlineLimit: 0 }, // the CSP does not allow data: fonts
         server: {
             port: 5173,
             // Everything outside /app (the API and the server-rendered pages) goes to Express,

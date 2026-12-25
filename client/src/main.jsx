@@ -4,7 +4,10 @@ import { BrowserRouter } from "react-router";
 import ErrorBoundary from "./components/common/ErrorBoundary.jsx";
 import { AuthProvider } from "./features/auth/AuthProvider.jsx";
 import AppRoutes from "./routes/AppRoutes.jsx";
-import "./styles/global.css";
+import "./styles/tokens.css";
+import "./styles/base.css";
+import "./styles/components.css";
+import "./styles/pages.css";
 
 createRoot(document.getElementById("root")).render(
     <StrictMode>

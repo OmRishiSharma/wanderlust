@@ -4,8 +4,11 @@ import { PATHS } from "../constants/paths.js";
 
 export default function NotFoundPage() {
     return (
-        <Card title="Page not found">
-            <Link to={PATHS.home}>Back home</Link>
-        </Card>
+        <div className="container">
+            <Card title="Page not found">
+                <p>That page has wandered off.</p>
+                <Link to={PATHS.home}>Back home</Link>
+            </Card>
+        </div>
     );
 }

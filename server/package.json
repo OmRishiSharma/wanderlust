@@ -9,6 +9,7 @@
     "dev": "nodemon --watch src --ext js,ejs src/server.js",
     "seed": "node seeds/index.js",
     "seed:fast": "node seeds/index.js --no-geocode",
+    "seed:destinations": "node seeds/destinations.js",
     "test": "node --test \"tests/*.test.js\"",
     "migrate:slots": "node seeds/backfill-slots.js",
     "migrate:images": "node seeds/migrate-images.js",

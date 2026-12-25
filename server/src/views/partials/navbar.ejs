@@ -6,6 +6,7 @@
         </a>
 
         <nav class="nav-links" id="nav-menu" aria-label="Main">
+            <% if (locals.hasClient) { %><a href="/app/" class="nav-link">Discover</a><% } %>
             <a href="/listings" class="nav-link <%= currentPath === '/listings' ? 'is-active' : '' %>">Explore</a>
             <% if (currentUser) { %>
                 <a href="/favourites" class="nav-link <%= currentPath === '/favourites' ? 'is-active' : '' %>">Favourites</a>
