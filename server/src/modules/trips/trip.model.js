@@ -11,6 +11,10 @@ const tripSchema = new Schema(
         owner: { type: Schema.Types.ObjectId, ref: "User", required: true },
         title: { type: String, required: true, trim: true, maxlength: 120 },
         destinations: [{ type: Schema.Types.ObjectId, ref: "Destination" }],
+        place: { type: String, trim: true, maxlength: 80 }, // destination name, also for places not in the catalogue
+        description: { type: String, trim: true, maxlength: 2000 },
+        preferences: { travelStyle: String, pace: String, interests: [String] },
+        shareToken: String, // present while a read-only link is active
         startDate: Date,
         endDate: {
             type: Date,
@@ -37,6 +41,7 @@ const tripSchema = new Schema(
 );
 
 tripSchema.index({ owner: 1, startDate: -1 });
+tripSchema.index({ shareToken: 1 }, { unique: true, sparse: true });
 tripSchema.index({ "collaborators.user": 1 });
 
 const Trip = mongoose.model("Trip", tripSchema);

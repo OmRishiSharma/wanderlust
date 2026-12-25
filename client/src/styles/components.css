@@ -361,7 +361,7 @@
 .nav-toggle {
     display: none;
 }
-@media (max-width: 60rem) {
+@media (max-width: 64rem) {
     .nav-toggle {
         display: inline-grid;
     }

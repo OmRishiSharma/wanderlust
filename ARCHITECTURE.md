@@ -54,7 +54,9 @@ docs/                   audit and contributor guide
 | web | Live | privacy, terms, health, robots, sitemap |
 | destinations | Model, service, JSON API | ratings are aggregated from stay reviews by country |
 | account, admin | Service, JSON API | account acts only on the signed-in user; admin routes require the role |
-| trips, itinerary, expenses, community | Model only | routes and services arrive with their phases |
+| trips | Live | JSON API, service, validation; owns trips and their itinerary days |
+| itinerary | Model | itinerary days, written only through the trips service |
+| expenses, community | Model only | routes and services arrive with their phases |
 | ai | Not started | Phase 7 |
 
 A module uses these file names, adding only what it needs:
@@ -83,13 +85,16 @@ A module uses these file names, adding only what it needs:
 | Expense | trip, payer, amount and currency, category, split |
 | Post | blog or shared itinerary, draft or published |
 
-The last five are first drafts. Expect changes when their features are built.
+Trip and ItineraryDay are in use. Expense and Post are first drafts. Expect changes when their features are built.
 
 ## JSON API (`/api/v1`)
 
 | Method and path | Purpose |
 |---|---|
 | `GET /health` | server and database state |
+| `/trips`, `/trips/:id` | the signed-in user's trips: list, create, read, update, delete |
+| `/trips/:id/{duplicate,share,days,activities}` | copy, share link, day titles, activities and their order |
+| `GET /shared/:token` | public read-only itinerary without private details |
 | `GET /csrf` | token for the `x-csrf-token` header |
 | `GET /auth/me` | current user, or `null` |
 | `POST /auth/register`, `/auth/login`, `/auth/logout` | return `{ user, csrfToken }` |

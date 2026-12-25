@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.0.0 (in progress): Phase 6, trips and itineraries
+
+- Create a trip with name, destination, dates, travellers, budget, preferences and description; one itinerary day per date, up to 30 days.
+- Add, edit and delete activities with type, start time, duration, cost, notes, place and coordinates. Pick a sight from the destination guide to fill its location.
+- Drag activities to reorder them or move them between days; arrow buttons and a day picker do the same from a keyboard or phone.
+- Automatic totals per day, per trip and per traveller against the budget, and a warning when timed activities overlap.
+- Duplicate a trip; share a read-only link (no notes, costs, budget or name) and stop sharing; export a PDF through the browser's print dialog.
+- Trips appear on the dashboard. The old "Upcoming trips" panel there is now "Upcoming stays".
+- Works without the AI planner. No AI is involved anywhere in trip management.
+- Shortening a trip past planned activities asks before deleting them. Limits: 200 trips per account, 30 activities per day.
+- API: `/api/v1/trips` and `GET /api/v1/shared/:token`.
+
 ## v2.0.0 (in progress): Phase 5, destination discovery
 
 - Search with autocomplete; filters for category, country, daily budget, rating and season or month; six sort orders; 12 results a page. All of it lives in the URL.

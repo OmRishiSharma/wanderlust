@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const { ensureToken } = require("../middleware/csrf");
 const { requireAuth } = require("../middleware/auth");
 const wrapAsync = require("../utils/wrapAsync");
+const trips = require("../modules/trips/trips.service");
 const { dashboard } = require("../modules/users/dashboard.service");
 
 const router = express.Router();
@@ -19,6 +20,8 @@ router.get("/csrf", (req, res) => res.json({ csrfToken: ensureToken(req) }));
 router.use("/auth", require("../modules/auth/auth.api"));
 router.use("/account", require("../modules/users/account.api"));
 router.use("/admin", require("../modules/admin/admin.api"));
+router.use("/trips", require("../modules/trips/trips.api"));
+router.get("/shared/:token", wrapAsync(async (req, res) => res.json({ trip: await trips.shared(String(req.params.token)) })));
 router.use("/destinations", require("../modules/destinations/destinations.api"));
 router.get("/me/dashboard", requireAuth, wrapAsync(async (req, res) => res.json(await dashboard(req.user._id))));
 

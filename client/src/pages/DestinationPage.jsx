@@ -82,6 +82,9 @@ function Destination({ data: { destination: d, stays, reviews, reviewed, similar
                     </dl>
                     <div className="actions">
                         <SaveButton destination={d} />
+                        <Link className="btn btn-ghost" to={`${PATHS.newTrip}?destination=${d.slug}`}>
+                            Create a trip
+                        </Link>
                         <Link className="btn btn-primary" to={`${PATHS.assistant}?prompt=${encodeURIComponent(`4 days in ${d.name}`)}`}>
                             <Icon name="spark" /> Plan this trip
                         </Link>

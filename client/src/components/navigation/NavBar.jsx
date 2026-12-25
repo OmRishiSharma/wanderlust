@@ -35,6 +35,7 @@ export default function NavBar() {
                     <a href="/listings">Stays</a>
                     {user ? (
                         <>
+                            <NavLink to={PATHS.trips}>Trips</NavLink>
                             <NavLink to={PATHS.dashboard}>Dashboard</NavLink>
                             <NavLink to={PATHS.profile}>Profile</NavLink>
                             {user.role === "admin" && <NavLink to={PATHS.admin}>Admin</NavLink>}

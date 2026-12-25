@@ -9,7 +9,7 @@ export default function RequireAuth({ role }) {
     const { user, loading } = useAuth();
     const location = useLocation();
     if (loading) return <Spinner />;
-    if (!user) return <Navigate to={PATHS.login} replace state={{ from: location.pathname }} />;
+    if (!user) return <Navigate to={PATHS.login} replace state={{ from: location.pathname + location.search }} />;
     if (role && user.role !== role) {
         return (
             <div className="container page">

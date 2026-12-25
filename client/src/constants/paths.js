@@ -9,8 +9,13 @@ export const PATHS = {
     profile: "/profile",
     settings: "/settings",
     admin: "/admin",
+    trips: "/trips",
+    newTrip: "/trips/new",
+    trip: "/trips/:id",
+    shared: "/shared/:token",
     forgot: "/forgot",
     reset: "/reset/:token",
     verify: "/verify/:token",
 };
 export const destinationPath = (slug) => `/destinations/${encodeURIComponent(slug)}`;
+export const tripPath = (id) => `/trips/${encodeURIComponent(id)}`;

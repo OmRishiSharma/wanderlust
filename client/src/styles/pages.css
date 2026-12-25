@@ -754,3 +754,168 @@ legend {
 .review-form {
     margin-top: var(--s-5);
 }
+
+/* Trip planner -------------------------------------------------------------------- */
+.trip > * {
+    margin-bottom: var(--s-4);
+}
+.btn-small {
+    min-height: 2.25rem;
+    padding: var(--s-1) var(--s-3);
+    font-size: var(--fs-sm);
+}
+.day-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+}
+.day-head > div {
+    margin-right: auto;
+}
+.day-head h2 {
+    margin: 0;
+    font-size: var(--fs-lg);
+}
+.timeline-day {
+    margin: var(--s-3) 0;
+    padding: 0;
+    list-style: none;
+}
+.timeline-day li {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: var(--s-2) var(--s-3);
+    padding: var(--s-3) 0;
+    border-top: 1px solid var(--border);
+}
+.timeline-day li[draggable="true"] {
+    cursor: grab;
+}
+.timeline-day .time {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+.timeline-day .what {
+    border-left: 3px solid var(--brand-soft);
+    padding-left: var(--s-3);
+    overflow-wrap: anywhere;
+}
+.timeline-day h3,
+.timeline-day p {
+    margin: 0;
+}
+.timeline-day h3 {
+    font-size: var(--fs-md);
+}
+.notes {
+    white-space: pre-line;
+}
+.warn {
+    color: var(--danger);
+}
+.activity-actions {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1);
+}
+.activity-actions .icon-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+@media (min-width: 48rem) {
+    .timeline-day li {
+        grid-template-columns: 5rem minmax(0, 1fr) auto;
+    }
+    .activity-actions {
+        grid-column: 3;
+        align-self: start;
+    }
+}
+.facts-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4) var(--s-7);
+    margin: 0 0 var(--s-3);
+}
+.facts-row dt {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+}
+.facts-row dd {
+    margin: 0;
+    font: 600 var(--fs-xl) var(--font-display);
+}
+.meter {
+    height: 8px;
+    margin-bottom: var(--s-3);
+    overflow: hidden;
+    border-radius: var(--r-full);
+    background: var(--surface-2);
+}
+.meter span {
+    display: block;
+    height: 100%;
+    background: var(--chart);
+}
+.meter span.over {
+    background: var(--danger);
+}
+
+/* Export PDF: the plan only, on white, whatever the theme. */
+@media print {
+    :root,
+    :root[data-theme="dark"] {
+        color-scheme: light;
+        --bg: #fff;
+        --surface: #fff;
+        --surface-2: #eee;
+        --text: #000;
+        --muted: #444;
+        --border: #ccc;
+        --brand-soft: #bbb;
+        --accent: #7a2418;
+        --danger: #7a1020;
+    }
+    .nav,
+    .footer,
+    .toasts,
+    .no-print,
+    .skip-link {
+        display: none !important;
+    }
+    .panel {
+        box-shadow: none;
+        border-radius: 0;
+        border-width: 1px 0 0;
+        padding-inline: 0;
+    }
+    .timeline-day li {
+        break-inside: avoid;
+    }
+    .day-head {
+        break-after: avoid;
+    }
+    .container {
+        width: 100%;
+    }
+}
+
+/* Map credits must not rely on colour alone to show they are links. */
+.leaflet-container .leaflet-control-attribution a {
+    text-decoration: underline;
+}
+
+.trip .panel > .chips {
+    margin-bottom: var(--s-3);
+}
+/* phones: the four activity buttons get the full row */
+@media screen and (max-width: 47.99rem) {
+    .activity-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+    }
+}

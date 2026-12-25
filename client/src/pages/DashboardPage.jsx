@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import LoadError from "../components/ui/LoadError.jsx";
 import Skeleton from "../components/ui/Skeleton.jsx";
-import { PATHS } from "../constants/paths.js";
+import { PATHS, tripPath } from "../constants/paths.js";
 import VerifyBanner from "../features/auth/VerifyBanner.jsx";
 import { useAuth } from "../features/auth/authContext.js";
 import SpendingChart from "../features/budget/SpendingChart.jsx";
@@ -54,13 +54,13 @@ export default function DashboardPage() {
     );
 }
 
-function Overview({ data: { upcoming, savedDestinations, savedStays, activity, spending, recommended = [] } }) {
+function Overview({ data: { upcoming, savedDestinations, savedStays, activity, spending, recommended = [], trips = [] } }) {
     const sixMonths = spending.months.reduce((sum, m) => sum + m.total, 0);
     return (
         <>
             <dl className="stats">
                 <div className="panel">
-                    <dt>Upcoming trips</dt>
+                    <dt>Upcoming stays</dt>
                     <dd>{upcoming.length}</dd>
                 </div>
                 <div className="panel">
@@ -74,10 +74,30 @@ function Overview({ data: { upcoming, savedDestinations, savedStays, activity, s
             </dl>
 
             <div className="dashboard">
+                <section className="panel wide" aria-labelledby="planned">
+                    <div className="section-head">
+                        <h2 id="planned">Your trips</h2>
+                        <Link to={PATHS.newTrip}>Plan a new trip</Link>
+                    </div>
+                    {trips.length === 0 ? (
+                        <p className="muted">No upcoming trips planned.</p>
+                    ) : (
+                        <ul className="timeline">
+                            {trips.map((t) => (
+                                <li key={t.id}>
+                                    <Link to={tripPath(t.id)}>{t.title}</Link>
+                                    <span className="muted small">
+                                        {t.destination} · {date(t.startDate)} · {t.dayCount} {t.dayCount === 1 ? "day" : "days"}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </section>
                 <section className="panel" aria-labelledby="upcoming">
-                    <h2 id="upcoming">Upcoming trips</h2>
+                    <h2 id="upcoming">Upcoming stays</h2>
                     {upcoming.length === 0 ? (
-                        <EmptyState title="No trips booked">
+                        <EmptyState title="No stays booked">
                             <p>
                                 <a href="/listings">Find a stay</a>
                             </p>

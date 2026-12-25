@@ -8,6 +8,7 @@ const Booking = require("../bookings/booking.model");
 const BookingNight = require("../bookings/bookingNight.model");
 const Review = require("../reviews/review.model");
 const Trip = require("../trips/trip.model");
+const trips = require("../trips/trips.service");
 const Destination = require("../destinations/destination.model");
 const DestinationReview = require("../destinations/destinationReview.model");
 const { removeReview } = require("../reviews/reviews.service");
@@ -143,7 +144,7 @@ async function deleteAccount(user) {
     await Promise.all([
         BookingNight.deleteMany({ booking: { $in: bookings } }),
         Booking.deleteMany({ _id: { $in: bookings } }),
-        Trip.deleteMany({ owner: user._id }),
+        Trip.distinct("_id", { owner: user._id }).then(trips.removeAll),
         Trip.updateMany({ "collaborators.user": user._id }, { $pull: { collaborators: { user: user._id } } }),
     ]);
     await User.deleteOne({ _id: user._id });

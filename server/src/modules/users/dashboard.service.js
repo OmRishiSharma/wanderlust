@@ -6,6 +6,7 @@ const { savedFor } = require("../destinations/destinations.service");
 const { listFavourites } = require("./users.service");
 const User = require("./user.model");
 const destinations = require("../destinations/destinations.service");
+const trips = require("../trips/trips.service");
 const currency = require("../../services/currency");
 
 const MONTHS = 6;
@@ -55,14 +56,16 @@ async function recommend(userId) {
 }
 
 async function dashboard(userId) {
-    const [{ upcoming }, saved, stays, recent, spend, recommended] = await Promise.all([
+    const [{ upcoming }, saved, stays, recent, spend, recommended, planned] = await Promise.all([
         bookingsFor(userId),
         savedFor(userId),
         listFavourites(userId),
         activity(userId),
         spending(userId),
         recommend(userId),
+        trips.list(userId),
     ]);
+    const today = new Date().toISOString().slice(0, 10);
     return {
         upcoming: upcoming
             .filter((b) => b.listing)
@@ -85,6 +88,7 @@ async function dashboard(userId) {
         activity: recent,
         spending: spend,
         recommended,
+        trips: planned.filter((t) => t.endDate >= today).reverse().slice(0, 4), // soonest first
     };
 }
 

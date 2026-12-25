@@ -10,6 +10,7 @@ const activitySchema = new Schema({
     type: { type: String, enum: ACTIVITY_TYPES, default: "activity" },
     startTime: { type: String, match: HHMM }, // local time at the destination
     endTime: { type: String, match: HHMM },
+    durationMinutes: { type: Number, min: 0, max: 1440 },
     place: { name: String, geometry: point },
     cost: money,
     notes: { type: String, trim: true, maxlength: 1000 },
@@ -20,6 +21,7 @@ const itineraryDaySchema = new Schema(
     {
         trip: { type: Schema.Types.ObjectId, ref: "Trip", required: true },
         date: { type: Date, required: true },
+        title: { type: String, trim: true, maxlength: 120 },
         activities: [activitySchema],
     },
     { timestamps: true }

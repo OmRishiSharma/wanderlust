@@ -9,6 +9,8 @@ import SettingsPage from "../pages/SettingsPage.jsx";
 import VerifyPage from "../pages/VerifyPage.jsx";
 import ExplorePage from "../pages/ExplorePage.jsx";
 import HomePage from "../pages/HomePage.jsx";
+import NewTripPage from "../pages/NewTripPage.jsx";
+import TripsPage from "../pages/TripsPage.jsx";
 import LoginPage from "../pages/LoginPage.jsx";
 import NotFoundPage from "../pages/NotFoundPage.jsx";
 import RegisterPage from "../pages/RegisterPage.jsx";
@@ -17,6 +19,8 @@ import RequireAuth from "./RequireAuth.jsx";
 // Larger screens that not every visitor needs load on demand.
 const AdminPage = lazy(() => import("../pages/AdminPage.jsx"));
 const ProfilePage = lazy(() => import("../pages/ProfilePage.jsx"));
+const SharedTripPage = lazy(() => import("../pages/SharedTripPage.jsx"));
+const TripPage = lazy(() => import("../pages/TripPage.jsx"));
 const AssistantPage = lazy(() => import("../pages/AssistantPage.jsx"));
 const DestinationPage = lazy(() => import("../pages/DestinationPage.jsx"));
 
@@ -34,10 +38,14 @@ export default function AppRoutes() {
                     <Route path={PATHS.dashboard} element={<DashboardPage />} />
                     <Route path={PATHS.profile} element={<ProfilePage />} />
                     <Route path={PATHS.settings} element={<SettingsPage />} />
+                    <Route path={PATHS.trips} element={<TripsPage />} />
+                    <Route path={PATHS.newTrip} element={<NewTripPage />} />
+                    <Route path={PATHS.trip} element={<TripPage />} />
                 </Route>
                 <Route element={<RequireAuth role="admin" />}>
                     <Route path={PATHS.admin} element={<AdminPage />} />
                 </Route>
+                <Route path={PATHS.shared} element={<SharedTripPage />} />
                 <Route path={PATHS.forgot} element={<ForgotPage />} />
                 <Route path={PATHS.reset} element={<ResetPage />} />
                 <Route path={PATHS.verify} element={<VerifyPage />} />
