@@ -5,6 +5,7 @@ import SelectField from "../../components/ui/SelectField.jsx";
 import TextField from "../../components/ui/TextField.jsx";
 import { useSubmit } from "../../hooks/useSubmit.js";
 import { api } from "../../services/apiClient.js";
+import PlacePicker from "../maps/PlacePicker.jsx";
 import { dayLabel, TYPES } from "./tripUtils.js";
 
 const number = (v) => (v === "" ? null : Number(v));
@@ -13,6 +14,8 @@ export default function ActivityForm({ trip, day, activity, onSaved }) {
     const a = activity || {};
     const [title, setTitle] = useState(a.title || "");
     const [place, setPlace] = useState({ name: a.placeName || "", lat: a.coordinates?.[1] ?? "", lng: a.coordinates?.[0] ?? "" });
+
+    const [picking, setPicking] = useState(false);
 
     function pickSight(name) {
         const sight = trip.guide.attractions.find((s) => s.name === name);
@@ -86,6 +89,12 @@ export default function ActivityForm({ trip, day, activity, onSaved }) {
                 )}
             </div>
             <TextField label="Place" {...at("name")} maxLength={160} />
+            <p>
+                <button type="button" className="btn btn-ghost btn-small" aria-expanded={picking} onClick={() => setPicking((v) => !v)}>
+                    {picking ? "Hide the map" : "Find on the map"}
+                </button>
+            </p>
+            {picking && <PlacePicker value={place} around={trip.guide?.coordinates} onChange={setPlace} />}
             <div className="form-grid">
                 <TextField label="Latitude" type="number" step="any" min={-90} max={90} {...at("lat")} />
                 <TextField label="Longitude" type="number" step="any" min={-180} max={180} {...at("lng")} />

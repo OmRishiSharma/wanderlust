@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.0.0 (in progress): Phase 8, maps and smart tools
+
+- Maps: destinations on a map in Explore, attraction and nearby-place markers, a location picker (search by name or click) for activities, and route lines.
+- Routes by car, foot or bicycle: distance and travel time between a day's activities, a suggested visit order you can apply, and a route between destinations. Times come from a routing service, without traffic.
+- Nearby sight search (from Wikipedia) on destination pages and trips; add a result straight to a day. Restaurants and hotels are not included.
+- Weather: current conditions, forecast up to 16 days, rain probability and advice, on destinations, trips and the new Tools page.
+- Currency: converter between any currencies with the date the rates were published; destination pages convert into the local currency.
+- Fixed: map markers are now announced by name; the privacy policy lists the services actually used.
+- API: `/api/v1/tools`, `GET /trips/:id/days/:dayId/route`, `PUT /trips/:id/days/:dayId/order`.
+
 ## v2.0.0 (in progress): Phase 7, WanderAI
 
 - A workspace with conversation history, suggested prompts, typing indicator, preview panel and saving a plan as a trip.

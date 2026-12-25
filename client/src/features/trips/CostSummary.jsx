@@ -1,4 +1,4 @@
-import { money } from "../../utils/format.js";
+import { date, money } from "../../utils/format.js";
 
 export default function CostSummary({ cost, travellers }) {
     const { currency, total, budget, remaining, perTraveller } = cost;
@@ -35,7 +35,7 @@ export default function CostSummary({ cost, travellers }) {
                     <span className={over ? "over" : undefined} style={{ width: `${Math.min(100, (total / budget) * 100)}%` }} />
                 </div>
             )}
-            <p className="muted small">Adds up activity costs, converted to {currency}. Exchange rates are approximate.</p>
+            <p className="muted small">Adds up activity costs, converted to {currency}. {cost.ratesUpdatedAt ? `Exchange rates last updated ${date(cost.ratesUpdatedAt)}.` : "Exchange rates are approximate."}</p>
         </section>
     );
 }

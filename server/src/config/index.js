@@ -62,6 +62,20 @@ const config = {
         retries: 2,
         retryDelayMs: isTest ? 10 : 800,
     },
+    // Free travel services (see modules/tools). Addresses are overridable only outside
+    // production, so tests can stand in for them.
+    travel: {
+        ...Object.fromEntries(
+            Object.entries({
+                routingUrl: ["ROUTING_URL", "https://routing.openstreetmap.de"],
+                weatherUrl: ["WEATHER_URL", "https://api.open-meteo.com"],
+                wikiUrl: ["WIKI_URL", "https://en.wikipedia.org"],
+                placesUrl: ["PLACES_URL", "https://nominatim.openstreetmap.org"],
+                ratesUrl: ["RATES_URL", "https://open.er-api.com"],
+            }).map(([key, [name, url]]) => [key, (!isProd && process.env[name]) || url])
+        ),
+        spacingMs: isTest ? 0 : 1100, // gap between calls to services that ask for one a second
+    },
     mail: {
         resendApiKey: process.env.RESEND_API_KEY,
         from: process.env.MAIL_FROM || "Wanderlust <onboarding@resend.dev>",

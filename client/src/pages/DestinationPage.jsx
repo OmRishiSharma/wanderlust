@@ -12,7 +12,10 @@ import DestinationCard from "../features/destinations/DestinationCard.jsx";
 import Expenses from "../features/destinations/Expenses.jsx";
 import Reviews from "../features/destinations/Reviews.jsx";
 import SaveButton from "../features/destinations/SaveButton.jsx";
+import Converter from "../features/currency/Converter.jsx";
 import MapView from "../features/maps/MapView.jsx";
+import NearbySights from "../features/maps/NearbySights.jsx";
+import Weather from "../features/weather/Weather.jsx";
 import { useFetch } from "../hooks/useFetch.js";
 import { money, monthRanges, sized } from "../utils/format.js";
 
@@ -44,6 +47,7 @@ export default function DestinationPage() {
 function Destination({ data: { destination: d, stays, reviews, reviewed, similar }, onChange }) {
     const [photo, setPhoto] = useState(null);
     const [mapShows, setMapShows] = useState("attractions");
+    const [found, setFound] = useState([]); // nearby search results on the map
 
     const photos = [
         ...d.images.map((src, i) => ({ src, caption: i ? `${d.name}, photo ${i + 1}` : `${d.name}, ${d.country}` })),
@@ -155,10 +159,29 @@ function Destination({ data: { destination: d, stays, reviews, reviewed, similar
                                     </li>
                                 ))}
                             </ul>
-                            <MapView points={mapShows === "nearby" ? d.nearby : d.attractions} label={`Map of ${mapShows} around ${d.name}`} />
+                            <MapView points={mapShows === "nearby" ? d.nearby : d.attractions} found={found} label={`Map of ${mapShows} around ${d.name}`} />
                             <p className="muted small">Marker positions are approximate.</p>
+                            {d.coordinates && <NearbySights centres={[{ name: d.name, coordinates: d.coordinates }, ...d.attractions.filter((a) => a.coordinates)]} onFound={setFound} />}
                         </div>
                     </div>
+                </section>
+
+                {d.coordinates && (
+                    <section className="section" aria-labelledby="weather">
+                        <h2 id="weather">Weather</h2>
+                        <Weather coordinates={d.coordinates} />
+                    </section>
+                )}
+
+                <section className="section" aria-labelledby="money">
+                    <h2 id="money">Currency</h2>
+                    <Converter
+                        key={d.slug}
+                        amount={d.avgDailyCost}
+                        from={d.currency}
+                        to={d.localCurrency && d.localCurrency !== d.currency ? d.localCurrency : d.currency === "USD" ? "EUR" : "USD"}
+                        amountLabel="Daily cost per person"
+                    />
                 </section>
 
                 {d.nearby.length > 0 && (

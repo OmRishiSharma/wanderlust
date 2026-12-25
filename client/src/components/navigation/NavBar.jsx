@@ -31,6 +31,7 @@ export default function NavBar() {
                 <div id="nav-links" className={`nav-links${open ? " open" : ""}`}>
                     <NavLink to={PATHS.explore}>Explore</NavLink>
                     <NavLink to={PATHS.assistant}>WanderAI</NavLink>
+                    <NavLink to={PATHS.tools}>Tools</NavLink>
                     {/* a plain link: stays are still served by Express */}
                     <a href="/listings">Stays</a>
                     {user ? (

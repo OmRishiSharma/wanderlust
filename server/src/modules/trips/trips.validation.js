@@ -56,6 +56,7 @@ module.exports = {
     validateTripUpdate: validate(updateTrip),
     validateActivity: validate(Joi.object({ ...activityFields, title: activityFields.title.required() }).and("lat", "lng")),
     validateActivityUpdate: validate(Joi.object(activityFields).and("lat", "lng").min(1)),
+    validateOrder: validate(Joi.object({ activityIds: Joi.array().items(Joi.string().hex().length(24)).min(1).max(30).unique().required() })),
     validateDay: validate(Joi.object({ title: Joi.string().trim().max(120).allow("").required() })),
     validatePosition: validate(Joi.object({ dayId: Joi.string().hex().length(24).required(), index: Joi.number().integer().min(0).max(100).required() })),
 };

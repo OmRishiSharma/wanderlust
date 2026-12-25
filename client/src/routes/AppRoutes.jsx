@@ -23,6 +23,7 @@ const SharedTripPage = lazy(() => import("../pages/SharedTripPage.jsx"));
 const TripPage = lazy(() => import("../pages/TripPage.jsx"));
 const AssistantPage = lazy(() => import("../pages/AssistantPage.jsx"));
 const DestinationPage = lazy(() => import("../pages/DestinationPage.jsx"));
+const ToolsPage = lazy(() => import("../pages/ToolsPage.jsx"));
 
 export default function AppRoutes() {
     return (
@@ -30,6 +31,7 @@ export default function AppRoutes() {
             <Route element={<RootLayout />}>
                 <Route path={PATHS.home} element={<HomePage />} />
                 <Route path={PATHS.explore} element={<ExplorePage />} />
+                <Route path={PATHS.tools} element={<ToolsPage />} />
                 <Route path={PATHS.destination} element={<DestinationPage />} />
                 <Route path={PATHS.login} element={<LoginPage />} />
                 <Route path={PATHS.register} element={<RegisterPage />} />

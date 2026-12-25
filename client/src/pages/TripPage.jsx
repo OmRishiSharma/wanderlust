@@ -3,11 +3,16 @@ import { Link, useNavigate, useParams } from "react-router";
 import Button from "../components/ui/Button.jsx";
 import LoadError from "../components/ui/LoadError.jsx";
 import Modal from "../components/ui/Modal.jsx";
+import SelectField from "../components/ui/SelectField.jsx";
 import Skeleton from "../components/ui/Skeleton.jsx";
 import TextField from "../components/ui/TextField.jsx";
 import { useToast } from "../components/ui/toastContext.js";
 import { PATHS, tripPath } from "../constants/paths.js";
+import Converter from "../features/currency/Converter.jsx";
 import MapView from "../features/maps/MapView.jsx";
+import NearbySights from "../features/maps/NearbySights.jsx";
+import DayRoute from "../features/trips/DayRoute.jsx";
+import Weather from "../features/weather/Weather.jsx";
 import ActivityForm from "../features/trips/ActivityForm.jsx";
 import CostSummary from "../features/trips/CostSummary.jsx";
 import Timeline from "../features/trips/Timeline.jsx";
@@ -46,6 +51,9 @@ function Planner({ initial }) {
     const [trip, setTrip] = useState(initial);
     const [dialog, setDialog] = useState(null); // { kind, day, activity }
     const [mapDay, setMapDay] = useState(0); // 0 = whole trip
+    const [line, setLine] = useState([]); // route of the day on the map
+    const [found, setFound] = useState([]); // nearby sights on the map
+    const [addTo, setAddTo] = useState(1); // day that nearby sights are added to
     const navigate = useNavigate();
     const notify = useToast();
     const close = () => setDialog(null);
@@ -107,7 +115,25 @@ function Planner({ initial }) {
                 .map((a) => ({ name: a.title, coordinates: a.coordinates })),
         [trip.days, mapDay]
     );
-    const hasPoints = trip.days.some((d) => d.activities.some((a) => a.coordinates));
+    // places to look around and to take the weather from: the destination, then planned spots
+    const centres = useMemo(
+        () => [
+            ...(trip.guide?.coordinates ? [{ name: trip.guide.name, coordinates: trip.guide.coordinates }] : []),
+            ...trip.days.flatMap((d) => d.activities).filter((a) => a.coordinates).map((a) => ({ name: a.title, coordinates: a.coordinates })),
+        ],
+        [trip.guide, trip.days]
+    );
+    const shownDay = trip.days.find((d) => d.number === mapDay);
+    const showDay = (n) => {
+        setMapDay(n);
+        setLine([]);
+    };
+    async function addSight(place) {
+        const day = trip.days[addTo - 1] || trip.days[0];
+        const [lng, lat] = place.coordinates;
+        const result = await run(() => api.post(`${base}/days/${day.id}/activities`, { title: place.name, type: "sight", placeName: place.name, lat, lng }));
+        if (result) notify(`Added to day ${day.number}`);
+    }
     const nights = trip.dayCount;
 
     return (
@@ -154,19 +180,61 @@ function Planner({ initial }) {
                 <Timeline key={day.id} day={day} total={trip.cost.perDay[i]} currency={trip.cost.currency} actions={actions} />
             ))}
 
-            {hasPoints && (
-                <section className="panel no-print" aria-labelledby="map-title">
-                    <h2 id="map-title">Map</h2>
-                    <ul className="chips" aria-label="Show on the map">
-                        {[0, ...trip.days.map((d) => d.number)].map((n) => (
-                            <li key={n}>
-                                <button type="button" className="chip" aria-pressed={mapDay === n} onClick={() => setMapDay(n)}>
-                                    {n ? `Day ${n}` : "Whole trip"}
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                    <MapView points={points} label="Map of planned activities" />
+            {centres.length > 0 && (
+                <>
+                    <section className="panel no-print" aria-labelledby="map-title">
+                        <h2 id="map-title">Map and routes</h2>
+                        <ul className="chips" aria-label="Show on the map">
+                            {[0, ...trip.days.map((d) => d.number)].map((n) => (
+                                <li key={n}>
+                                    <button type="button" className="chip" aria-pressed={mapDay === n} onClick={() => showDay(n)}>
+                                        {n ? `Day ${n}` : "Whole trip"}
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                        <MapView points={points} found={found} line={line} label="Map of planned activities" />
+                        {shownDay ? (
+                            // a new key drops the old route whenever the day's plan changes
+                            <DayRoute
+                                key={shownDay.activities.map((a) => `${a.id}:${a.coordinates}`).join()}
+                                tripId={trip.id}
+                                day={shownDay}
+                                onLine={setLine}
+                                onApplied={(next) => {
+                                    setTrip(next);
+                                    setLine([]);
+                                    notify("Visit order updated");
+                                }}
+                            />
+                        ) : (
+                            <p className="muted small">Choose a day to see its route, travel times and a suggested visit order.</p>
+                        )}
+                    </section>
+                    <section className="panel no-print" aria-labelledby="nearby-title">
+                        <h2 id="nearby-title">Nearby sights</h2>
+                        <SelectField label="Add sights to" value={addTo} onChange={(e) => setAddTo(Number(e.target.value))}>
+                            {trip.days.map((d) => (
+                                <option key={d.id} value={d.number}>
+                                    Day {d.number}
+                                </option>
+                            ))}
+                        </SelectField>
+                        <NearbySights centres={centres} onFound={setFound} onAdd={addSight} addLabel="Add" />
+                    </section>
+                    <section className="panel no-print" aria-labelledby="weather-title">
+                        <h2 id="weather-title">Weather for your dates</h2>
+                        <Weather coordinates={centres[0].coordinates} from={trip.startDate.slice(0, 10)} to={trip.endDate.slice(0, 10)} />
+                    </section>
+                </>
+            )}
+            {centres.length === 0 && (
+                <p className="muted no-print">Give an activity a location (“Find on the map”) to see the map, routes, nearby sights and weather.</p>
+            )}
+            {trip.cost.total > 0 && (
+                <section className="panel no-print" aria-labelledby="convert-title">
+                    <h2 id="convert-title">Cost in another currency</h2>
+                    <Converter key={trip.cost.total} amount={trip.cost.total} from={trip.cost.currency} to={trip.cost.currency === "USD" ? "EUR" : "USD"} amountLabel="Planned cost" />
                 </section>
             )}
 

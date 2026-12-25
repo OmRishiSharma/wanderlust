@@ -7,6 +7,7 @@ const { objectId } = require("../../middleware/params");
 const { apiLimiter } = require("../../middleware/rateLimit");
 const trips = require("./trips.service");
 const v = require("./trips.validation");
+const { MODES } = require("../tools/routing");
 
 router.use(requireAuth);
 router.param("tripId", objectId);
@@ -32,6 +33,11 @@ router.delete("/:tripId/share", wrapAsync(async (req, res) => {
 }));
 
 router.patch("/:tripId/days/:dayId", v.validateDay, trip((req, p, me) => trips.renameDay(p.tripId, p.dayId, me, req.body)));
+router.put("/:tripId/days/:dayId/order", v.validateOrder, trip((req, p, me) => trips.reorderDay(p.tripId, p.dayId, me, req.body)));
+router.get("/:tripId/days/:dayId/route", apiLimiter(60, 10 * 60 * 1000), wrapAsync(async (req, res) => {
+    const mode = MODES.includes(req.query.mode) ? req.query.mode : "car";
+    res.json(await trips.dayRoute(req.params.tripId, req.params.dayId, req.user._id, mode));
+}));
 router.post("/:tripId/days/:dayId/activities", v.validateActivity, trip((req, p, me) => trips.addActivity(p.tripId, p.dayId, me, req.body), 201));
 router.patch("/:tripId/activities/:activityId", v.validateActivityUpdate, trip((req, p, me) => trips.updateActivity(p.tripId, p.activityId, me, req.body)));
 router.delete("/:tripId/activities/:activityId", trip((req, p, me) => trips.removeActivity(p.tripId, p.activityId, me)));

@@ -1,4 +1,5 @@
 // Destination discovery: search, filters, details, saved places and traveller reviews.
+const countryCurrency = require("../tools/countryCurrency");
 const Destination = require("./destination.model");
 const DestinationReview = require("./destinationReview.model");
 const Listing = require("../listings/listing.model");
@@ -21,6 +22,7 @@ const savedSet = (user) => new Set(((user && user.savedDestinations) || []).map(
 const card = (d, saved) => ({
     slug: d.slug,
     name: d.name,
+    coordinates: d.geometry?.coordinates?.length ? [...d.geometry.coordinates] : null,
     city: d.city || null,
     country: d.country,
     region: d.region,
@@ -115,7 +117,7 @@ async function detail(slug, user) {
         destination: {
             ...card(d, saved),
             description: d.description,
-            coordinates: here,
+            localCurrency: countryCurrency[d.country] || null,
             images: d.images.map((i) => i.url),
             attractions: (d.attractions || []).map(point),
             travelTips: d.travelTips || [],

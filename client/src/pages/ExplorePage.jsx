@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import Button from "../components/ui/Button.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
@@ -10,6 +10,9 @@ import DestinationCard from "../features/destinations/DestinationCard.jsx";
 import SearchBox from "../features/destinations/SearchBox.jsx";
 import { useFetch } from "../hooks/useFetch.js";
 import { MONTHS } from "../utils/format.js";
+
+// the map library is only downloaded when the map view is opened
+const MapView = lazy(() => import("../features/maps/MapView.jsx"));
 
 const SORTS = [
     ["popular", "Recommended"],
@@ -38,6 +41,19 @@ export default function ExplorePage() {
     const sort = value("sort") || "popular";
     const query = new URLSearchParams([...params].filter(([key, v]) => v && [...FILTERS, "sort", "page"].includes(key)));
     const { data, error, loading, reload } = useFetch(`/destinations?${query}`);
+    const asMap = value("view") === "map";
+    // the map shows every match, not one page of them
+    const everything = new URLSearchParams(query);
+    everything.delete("page");
+    everything.set("limit", "200");
+    const all = useFetch(asMap ? `/destinations?${everything}` : null);
+    const markers = useMemo(
+        () =>
+            (all.data?.destinations || [])
+                .filter((d) => d.coordinates)
+                .map((d) => ({ name: `${d.name}, ${d.country}`, coordinates: d.coordinates, href: `/app${destinationPath(d.slug)}`, linkText: "Open guide" })),
+        [all.data]
+    );
 
     const [text, setText] = useState(q);
     const [seenQ, setSeenQ] = useState(q);
@@ -75,7 +91,7 @@ export default function ExplorePage() {
 
     const results = data?.destinations || [];
     const filtered = FILTERS.some(value);
-    const clear = () => (setText(""), setParams(sort === "popular" ? {} : { sort }, { replace: true }));
+    const clear = () => (setText(""), setParams({ ...(sort !== "popular" && { sort }), ...(asMap && { view: "map" }) }, { replace: true }));
     const when = value("month") ? `m:${value("month")}` : value("season") ? `s:${value("season")}` : "";
 
     const select = (name, label, options, anyLabel) => (
@@ -156,6 +172,15 @@ export default function ExplorePage() {
                 <p className="muted" role="status">
                     {data && !loading ? `${data.total} ${data.total === 1 ? "destination" : "destinations"}` : ""}
                 </p>
+                <ul className="chips" aria-label="View">
+                    {[["", "List"], ["map", "Map"]].map(([v, label]) => (
+                        <li key={label}>
+                            <button type="button" className="chip" aria-pressed={asMap === Boolean(v)} onClick={() => update({ view: v, page: value("page") })}>
+                                {label}
+                            </button>
+                        </li>
+                    ))}
+                </ul>
                 {filtered && (
                     <Button variant="ghost" onClick={clear}>
                         Clear filters
@@ -170,7 +195,13 @@ export default function ExplorePage() {
                     <p>Try a broader search, a bigger budget or a different time of year.</p>
                 </EmptyState>
             )}
-            <ul className="grid" aria-busy={loading}>
+            {asMap && all.error && <LoadError error={all.error} onRetry={all.reload} />}
+            {asMap && (
+                <Suspense fallback={<Skeleton variant="block" count={1} label="Loading map" />}>
+                    <MapView points={markers} label="Map of destinations" />
+                </Suspense>
+            )}
+            <ul className="grid" aria-busy={loading} hidden={asMap}>
                 {results.map((d) => (
                     <li key={d.slug}>
                         <DestinationCard destination={d} level="h2" />
@@ -178,7 +209,7 @@ export default function ExplorePage() {
                 ))}
             </ul>
 
-            {data && data.pages > 1 && (
+            {!asMap && data && data.pages > 1 && (
                 <nav className="actions center pager" aria-label="Pages">
                     <Button variant="ghost" disabled={data.page <= 1} onClick={() => goTo(data.page - 1)}>
                         Previous

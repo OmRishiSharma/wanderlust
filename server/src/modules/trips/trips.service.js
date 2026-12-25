@@ -6,6 +6,7 @@ const ItineraryDay = require("../itinerary/itineraryDay.model");
 const Expense = require("../expenses/expense.model");
 const Destination = require("../destinations/destination.model");
 const currency = require("../../services/currency");
+const routing = require("../tools/routing");
 const ExpressError = require("../../utils/ExpressError");
 const { escapeRegex } = require("../listings/search");
 const { MAX_DAYS } = require("./trips.validation");
@@ -64,7 +65,7 @@ function costsOf(trip, days) {
     );
     const total = perDay.reduce((a, b) => a + b, 0);
     const budget = trip.budget?.amount ?? null;
-    return { currency: code, perDay, total, budget, remaining: budget === null ? null : budget - total, perTraveller: Math.round(total / (trip.travellers || 1)) };
+    return { currency: code, ratesUpdatedAt: currency.state.updatedAt, perDay, total, budget, remaining: budget === null ? null : budget - total, perTraveller: Math.round(total / (trip.travellers || 1)) };
 }
 
 const summary = (trip, days) => ({
@@ -279,6 +280,45 @@ async function moveActivity(tripId, activityId, userId, { dayId, index }) {
     return view(trip);
 }
 
+// Puts a day's activities in the given order; the ids must be exactly the day's own.
+async function reorderDay(tripId, dayId, userId, { activityIds }) {
+    const trip = await findOwn(tripId, userId);
+    const day = await findDay(trip._id, dayId);
+    const byId = new Map(day.activities.map((a) => [String(a._id), a.toObject()]));
+    if (activityIds.length !== byId.size || !activityIds.every((id) => byId.has(id))) {
+        throw new ExpressError(409, "This day has changed. Look at the route again.");
+    }
+    day.activities = activityIds.map((id) => byId.get(id));
+    await day.save();
+    return view(trip);
+}
+
+// The route through a day's located activities in their current order, and a quicker order
+// if there is one. Activities without a location keep their place in the list.
+async function dayRoute(tripId, dayId, userId, mode) {
+    const trip = await findOwn(tripId, userId);
+    const day = await findDay(trip._id, dayId);
+    const activities = day.activities.map(toActivity);
+    const stops = activities.filter((a) => a.coordinates);
+    if (stops.length < 2) throw new ExpressError(422, "Give at least two activities on this day a location to see the route.");
+    if (stops.length > routing.MAX_STOPS) throw new ExpressError(422, `Routes can cover up to ${routing.MAX_STOPS} places in a day.`);
+
+    const points = stops.map((a) => a.coordinates);
+    const current = await routing.route(points, mode);
+    let suggestion = null;
+    if (stops.length > 2) {
+        const matrix = await routing.durations(points, mode);
+        const order = routing.bestOrder(matrix);
+        const saved = Math.round((routing.timeOf(points.map((_, i) => i), matrix) - routing.timeOf(order, matrix)) / 60);
+        if (saved >= 5) {
+            const queue = order.map((i) => stops[i]);
+            const all = activities.map((a) => (a.coordinates ? queue.shift() : a));
+            suggestion = { savedMin: saved, activityIds: all.map((a) => a.id), titles: order.map((i) => stops[i].title) };
+        }
+    }
+    return { ...current, mode, stops: stops.map((a) => ({ id: a.id, title: a.title })), skipped: activities.length - stops.length, suggestion };
+}
+
 // ---- whole plans (used by WanderAI after the traveller confirms) ---------------------------------
 
 const fromPlan = (day, a, code) => {
@@ -379,4 +419,4 @@ async function shared(token) {
     };
 }
 
-module.exports = { createWithPlan, replaceDays, fingerprint, list, view, findOwn, create, update, remove, removeAll, duplicate, renameDay, addActivity, updateActivity, removeActivity, moveActivity, share, unshare, shared };
+module.exports = { createWithPlan, reorderDay, dayRoute, replaceDays, fingerprint, list, view, findOwn, create, update, remove, removeAll, duplicate, renameDay, addActivity, updateActivity, removeActivity, moveActivity, share, unshare, shared };

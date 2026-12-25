@@ -51,6 +51,7 @@ docs/                   audit and contributor guide
 | listings | Live | stays: model, search, service, SEO data, map API |
 | bookings | Live | models, date rules, service |
 | reviews | Live | model, service, ownership guard |
+| tools | Live | routing, weather, nearby sights, place search, rates API |
 | web | Live | privacy, terms, health, robots, sitemap |
 | destinations | Model, service, JSON API | ratings are aggregated from stay reviews by country |
 | account, admin | Service, JSON API | account acts only on the signed-in user; admin routes require the role |
@@ -70,6 +71,10 @@ A module uses these file names, adding only what it needs:
 | `x.validation.js` | Joi schemas and their middleware |
 | `x.model.js` | Mongoose schema |
 | `x.guards.js` | ownership checks |
+
+## Maps and travel tools
+
+browser → `/api/v1/tools` (rate limit, Joi) → `modules/tools` → `services/external.js` (timeout, cache, one request a second where asked) → FOSSGIS, Open-Meteo, Wikipedia, Nominatim. Exchange rates stay in `services/currency.js`. Only map images are fetched by the browser. The cache is in memory, so each server instance has its own.
 
 ## WanderAI
 
@@ -103,6 +108,8 @@ Trip and ItineraryDay are in use. Expense and Post are first drafts. Expect chan
 | `GET /shared/:token` | public read-only itinerary without private details |
 | `/ai/conversations`, `.../messages` | WanderAI chats; `.../save` and `.../apply` act on a proposal |
 | `GET /ai/status`, `GET /admin/ai-usage` | remaining requests; usage by day |
+| `/tools/{weather,route,nearby,rates,currencies}`, `/tools/places` | travel information; place search needs a session |
+| `GET /trips/:id/days/:dayId/route`, `PUT .../order` | a day's route and suggested order; apply an order |
 | `GET /csrf` | token for the `x-csrf-token` header |
 | `GET /auth/me` | current user, or `null` |
 | `POST /auth/register`, `/auth/login`, `/auth/logout` | return `{ user, csrfToken }` |

@@ -1040,3 +1040,115 @@ legend {
 .assistant-page > header {
     margin-bottom: var(--s-4);
 }
+
+/* Maps and travel tools ------------------------------------------------------ */
+.leaflet-marker-icon.map-dot {
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: #b93b29;
+    box-shadow: var(--shadow-md);
+}
+.map-route {
+    stroke: #b93b29;
+}
+.map.picking {
+    height: 16rem;
+    cursor: crosshair;
+}
+.inline-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--s-3);
+    margin-top: var(--s-4);
+}
+.inline-controls .field {
+    flex: 1 1 10rem;
+    max-width: 18rem;
+    margin-bottom: 0;
+}
+.picker-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--s-2);
+    margin-bottom: var(--s-3);
+}
+.picker-search .field {
+    flex: 1 1 12rem;
+    margin-bottom: 0;
+}
+.choices,
+.found,
+.legs {
+    padding: 0;
+    list-style: none;
+}
+.choices button {
+    display: grid;
+    width: 100%;
+    padding: var(--s-2) var(--s-3);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    margin-bottom: var(--s-2);
+    background: var(--surface);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+}
+.choices button:hover {
+    background: var(--surface-2);
+}
+.found {
+    max-height: 20rem;
+    overflow-y: auto;
+}
+.found li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding: var(--s-2) var(--s-1);
+    border-top: 1px solid var(--border);
+}
+.found p {
+    margin: 0;
+}
+.legs li {
+    padding: var(--s-2) 0;
+    border-top: 1px solid var(--border);
+}
+.suggestion {
+    padding: var(--s-3) var(--s-4);
+    border-radius: var(--r-md);
+    background: var(--brand-soft);
+}
+.weather-now {
+    font: 700 var(--fs-xl) var(--font-display);
+}
+.forecast {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(8rem, 1fr);
+    gap: var(--s-2);
+    padding: 0 0 var(--s-2);
+    overflow-x: auto;
+    list-style: none;
+}
+.forecast li {
+    display: grid;
+    gap: var(--s-1);
+    padding: var(--s-3);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    font-size: var(--fs-sm);
+}
+.converted {
+    font-size: var(--fs-lg);
+}
+.stop .btn {
+    margin-bottom: var(--s-3);
+}
+.results-bar .chips {
+    margin: 0;
+}

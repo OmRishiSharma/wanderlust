@@ -9,6 +9,7 @@ export const PATHS = {
     profile: "/profile",
     settings: "/settings",
     admin: "/admin",
+    tools: "/tools",
     trips: "/trips",
     newTrip: "/trips/new",
     trip: "/trips/:id",
