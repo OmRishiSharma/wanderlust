@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import Rating from "../../components/ui/Rating.jsx";
 import { destinationPath } from "../../constants/paths.js";
 import { money, sized } from "../../utils/format.js";
+import SaveButton from "./SaveButton.jsx";
 
 export default function DestinationCard({ destination: d, level: Heading = "h3" }) {
     return (
@@ -9,6 +10,7 @@ export default function DestinationCard({ destination: d, level: Heading = "h3" 
             <div className="media">
                 <img src={sized(d.image, 640)} alt="" loading="lazy" width="640" height="480" />
             </div>
+            <SaveButton destination={d} compact />
             <div className="body">
                 <p className="eyebrow">{d.country}</p>
                 <Heading className="dest-title">

@@ -12,6 +12,8 @@ import { parseAttractions, toLines } from "./attractionLines.js";
 import { useAdminAction } from "./useAdminAction.js";
 
 const list = (text) => text.split(",").map((s) => s.trim()).filter(Boolean);
+const lines = (text) => text.split("\n").map((s) => s.trim()).filter(Boolean);
+const COSTS = ["stay", "food", "transport", "activities"];
 
 export default function AdminDestinations() {
     const { data, error, reload } = useFetch("/admin/destinations");
@@ -74,14 +76,22 @@ export default function AdminDestinations() {
 
 function DestinationForm({ value, onSaved }) {
     const { busy, error, submit } = useSubmit(async (form) => {
+        const { stay, food, transport, activities, ...rest } = form;
+        const costs = { stay, food, transport, activities };
+        const filled = COSTS.filter((k) => costs[k] !== "");
+        if (filled.length && filled.length < COSTS.length) throw new Error("Fill in all four cost parts, or leave all of them empty.");
         const body = {
-            ...form,
+            ...rest,
+            images: lines(form.images),
             tags: list(form.tags),
             bestMonths: list(form.bestMonths).map(Number),
+            travelTips: lines(form.travelTips),
             avgDailyCost: Number(form.avgDailyCost),
+            expenses: filled.length ? Object.fromEntries(COSTS.map((k) => [k, Number(costs[k])])) : null,
             lat: Number(form.lat),
             lng: Number(form.lng),
             attractions: parseAttractions(form.attractions),
+            nearby: parseAttractions(form.nearby),
         };
         await (value.slug ? api.put(`/admin/destinations/${value.slug}`, body) : api.post("/admin/destinations", body));
         onSaved();
@@ -99,17 +109,25 @@ function DestinationForm({ value, onSaved }) {
             <Alert>{error}</Alert>
             <div className="form-grid">
                 {text("name", "Name", { required: true })}
+                {text("city", "Nearest city")}
                 {text("country", "Country", { required: true })}
                 {text("region", "Region")}
                 {text("avgDailyCost", "Daily cost (INR)", { type: "number", min: 0, required: true })}
                 {text("lat", "Latitude", { type: "number", step: "any", required: true })}
                 {text("lng", "Longitude", { type: "number", step: "any", required: true })}
             </div>
-            {text("image", "Image link (Unsplash or Cloudinary)", { type: "url", required: true })}
+            <div className="form-grid">
+                {COSTS.map((k) => (
+                    <TextField key={k} label={`Cost per day: ${k}`} name={k} type="number" min={0} defaultValue={value.expenses?.[k] ?? ""} />
+                ))}
+            </div>
+            {area("images", "Image links, one per line (Unsplash or Cloudinary)", (value.images || []).join("\n"), 3)}
             <TextField label="Tags, comma separated" name="tags" defaultValue={(value.tags || []).join(", ")} />
             <TextField label="Best months as numbers, comma separated" name="bestMonths" defaultValue={(value.bestMonths || []).join(", ")} />
             {area("description", "Description", value.description || "", 3)}
+            {area("travelTips", "Travel tips, one per line", (value.travelTips || []).join("\n"), 4)}
             {area("attractions", "Attractions, one per line: name | note | latitude | longitude", toLines(value.attractions), 6)}
+            {area("nearby", "Nearby places, same format", toLines(value.nearby), 4)}
             <Button type="submit" busy={busy}>
                 Save destination
             </Button>

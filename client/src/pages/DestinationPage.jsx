@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import Button from "../components/ui/Button.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import Icon from "../components/ui/Icon.jsx";
@@ -7,18 +7,18 @@ import LoadError from "../components/ui/LoadError.jsx";
 import Modal from "../components/ui/Modal.jsx";
 import Rating from "../components/ui/Rating.jsx";
 import Skeleton from "../components/ui/Skeleton.jsx";
-import { useToast } from "../components/ui/toastContext.js";
 import { PATHS } from "../constants/paths.js";
-import { useAuth } from "../features/auth/authContext.js";
 import DestinationCard from "../features/destinations/DestinationCard.jsx";
+import Expenses from "../features/destinations/Expenses.jsx";
+import Reviews from "../features/destinations/Reviews.jsx";
+import SaveButton from "../features/destinations/SaveButton.jsx";
 import MapView from "../features/maps/MapView.jsx";
 import { useFetch } from "../hooks/useFetch.js";
-import { api } from "../services/apiClient.js";
-import { date, money, monthRanges, sized } from "../utils/format.js";
+import { money, monthRanges, sized } from "../utils/format.js";
 
 export default function DestinationPage() {
     const { slug } = useParams();
-    const { data, error, loading, reload } = useFetch(`/destinations/${encodeURIComponent(slug)}`);
+    const { data, error, reload } = useFetch(`/destinations/${encodeURIComponent(slug)}`);
 
     if (error) {
         return (
@@ -30,43 +30,25 @@ export default function DestinationPage() {
             </div>
         );
     }
-    if (!data || loading) {
+    // Keep the page on screen while it refreshes after a review.
+    if (!data || data.destination.slug !== slug) {
         return (
             <div className="container page">
                 <Skeleton variant="block" count={3} label="Loading destination" />
             </div>
         );
     }
-    return <Destination key={data.destination.slug} data={data} />;
+    return <Destination key={slug} data={data} onChange={reload} />;
 }
 
-function Destination({ data: { destination: d, stays, reviews, similar } }) {
-    const { user } = useAuth();
-    const navigate = useNavigate();
-    const { pathname } = useLocation();
-    const notify = useToast();
-    const [saved, setSaved] = useState(d.saved);
-    const [busy, setBusy] = useState(false);
+function Destination({ data: { destination: d, stays, reviews, reviewed, similar }, onChange }) {
     const [photo, setPhoto] = useState(null);
+    const [mapShows, setMapShows] = useState("attractions");
 
     const photos = [
-        { src: d.image, caption: `${d.name}, ${d.country}` },
+        ...d.images.map((src, i) => ({ src, caption: i ? `${d.name}, photo ${i + 1}` : `${d.name}, ${d.country}` })),
         ...stays.filter((s) => s.image).map((s) => ({ src: s.image, caption: `Stay in ${d.country}: ${s.title}` })),
-    ];
-
-    async function toggleSave() {
-        if (!user) return navigate(PATHS.login, { state: { from: pathname } });
-        setBusy(true);
-        try {
-            const result = await api.post(`/destinations/${d.slug}/save`);
-            setSaved(result.saved);
-            notify(result.saved ? `${d.name} saved to your dashboard` : `${d.name} removed from saved places`);
-        } catch (err) {
-            notify(err.message);
-        } finally {
-            setBusy(false);
-        }
-    }
+    ].slice(0, 5);
 
     return (
         <>
@@ -74,7 +56,7 @@ function Destination({ data: { destination: d, stays, reviews, similar } }) {
                 <img src={sized(d.image, 1600)} alt="" fetchPriority="high" />
                 <div className="container">
                     <p className="hero-kicker">
-                        {d.country} · {d.region}
+                        {[d.city !== d.name && d.city, d.country, d.region].filter(Boolean).join(" · ")}
                     </p>
                     <h1 id="destination-name">{d.name}</h1>
                 </div>
@@ -92,16 +74,14 @@ function Destination({ data: { destination: d, stays, reviews, similar } }) {
                             <dd>{monthRanges(d.bestMonths)}</dd>
                         </div>
                         <div>
-                            <dt>Guest rating</dt>
+                            <dt>Traveller rating</dt>
                             <dd>
                                 <Rating value={d.rating} count={d.reviewCount} />
                             </dd>
                         </div>
                     </dl>
                     <div className="actions">
-                        <Button variant="ghost" onClick={toggleSave} busy={busy} aria-pressed={saved}>
-                            <Icon name="heart" filled={saved} /> {saved ? "Saved" : "Save"}
-                        </Button>
+                        <SaveButton destination={d} />
                         <Link className="btn btn-primary" to={`${PATHS.assistant}?prompt=${encodeURIComponent(`4 days in ${d.name}`)}`}>
                             <Icon name="spark" /> Plan this trip
                         </Link>
@@ -135,6 +115,22 @@ function Destination({ data: { destination: d, stays, reviews, similar } }) {
                     </ul>
                 </section>
 
+                {d.travelTips.length > 0 && (
+                    <section className="section" aria-labelledby="tips">
+                        <h2 id="tips">Travel tips</h2>
+                        <ul className="tips">
+                            {d.travelTips.map((tip) => (
+                                <li key={tip}>{tip}</li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
+
+                <section className="section" aria-labelledby="costs">
+                    <h2 id="costs">Estimated expenses</h2>
+                    <Expenses expenses={d.expenses} total={d.avgDailyCost} currency={d.currency} />
+                </section>
+
                 <section className="section" aria-labelledby="attractions">
                     <h2 id="attractions">What to see</h2>
                     <div className="split">
@@ -147,11 +143,35 @@ function Destination({ data: { destination: d, stays, reviews, similar } }) {
                             ))}
                         </ol>
                         <div>
-                            <MapView points={d.attractions} label={`Map of places to see in ${d.name}`} />
+                            <ul className="chips" aria-label="Show on the map">
+                                {["attractions", "nearby"].map((key) => (
+                                    <li key={key}>
+                                        <button type="button" className="chip" aria-pressed={mapShows === key} onClick={() => setMapShows(key)}>
+                                            {key === "nearby" ? "Nearby places" : "Attractions"}
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                            <MapView points={mapShows === "nearby" ? d.nearby : d.attractions} label={`Map of ${mapShows} around ${d.name}`} />
                             <p className="muted small">Marker positions are approximate.</p>
                         </div>
                     </div>
                 </section>
+
+                {d.nearby.length > 0 && (
+                    <section className="section" aria-labelledby="nearby">
+                        <h2 id="nearby">Nearby places</h2>
+                        <ul className="grid">
+                            {d.nearby.map((n) => (
+                                <li key={n.name} className="panel">
+                                    <h3>{n.name}</h3>
+                                    <p>{n.note}</p>
+                                    {n.distanceKm !== null && <p className="muted small">About {n.distanceKm} km away in a straight line</p>}
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
 
                 <section className="section" aria-labelledby="stays">
                     <h2 id="stays">Places to stay in {d.country}</h2>
@@ -188,27 +208,7 @@ function Destination({ data: { destination: d, stays, reviews, similar } }) {
                     )}
                 </section>
 
-                <section className="section" aria-labelledby="reviews">
-                    <h2 id="reviews">What guests say</h2>
-                    <p className="muted">Reviews of stays in {d.country}.</p>
-                    {reviews.length === 0 ? (
-                        <EmptyState title="No reviews yet">
-                            <p>Reviews appear after a guest completes a stay.</p>
-                        </EmptyState>
-                    ) : (
-                        <ul className="grid">
-                            {reviews.map((r) => (
-                                <li key={r.id} className="panel">
-                                    <Rating value={r.rating} />
-                                    <blockquote>{r.comment}</blockquote>
-                                    <p className="muted small">
-                                        {r.author} · {r.stay} · {date(r.createdAt)}
-                                    </p>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </section>
+                <Reviews slug={d.slug} name={d.name} reviews={reviews} reviewed={reviewed} onChange={onChange} />
 
                 {similar.length > 0 && (
                     <section className="section" aria-labelledby="similar">

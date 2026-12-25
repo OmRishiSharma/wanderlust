@@ -7,8 +7,9 @@ import { useFetch } from "../hooks/useFetch.js";
 import { api } from "../services/apiClient.js";
 import { date } from "../utils/format.js";
 
-const TABS = ["users", "destinations", "stays", "reviews"];
-const title = (s) => s[0].toUpperCase() + s.slice(1);
+const TABS = ["users", "destinations", "stays", "reviews", "place-reviews"];
+const LABELS = { reviews: "Stay reviews", "place-reviews": "Destination reviews" };
+const title = (s) => LABELS[s] || s[0].toUpperCase() + s.slice(1);
 
 export default function AdminPage() {
     const { user: me } = useAuth();
@@ -44,7 +45,7 @@ export default function AdminPage() {
             </header>
             {stats && (
                 <dl className="stats">
-                    {TABS.concat("bookings").map((key) => (
+                    {["users", "destinations", "stays", "reviews", "bookings"].map((key) => (
                         <div className="panel" key={key}>
                             <dt>{title(key)}</dt>
                             <dd>{stats[key]}</dd>
@@ -92,6 +93,22 @@ export default function AdminPage() {
                                 <br />
                                 <span className="muted small">
                                     {r.rating}/5 · {r.author} · {r.stay}
+                                </span>
+                            </span>
+                        )}
+                    />
+                )}
+                {tab === "place-reviews" && (
+                    <AdminList
+                        key="place-reviews"
+                        resource="place-reviews"
+                        nameOf={(r) => `the review by ${r.author}`}
+                        row={(r) => (
+                            <span>
+                                {r.comment}
+                                <br />
+                                <span className="muted small">
+                                    {r.rating}/5 · {r.author} · {r.place}
                                 </span>
                             </span>
                         )}

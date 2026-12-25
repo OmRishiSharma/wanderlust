@@ -9,6 +9,7 @@ const BookingNight = require("../bookings/bookingNight.model");
 const Review = require("../reviews/review.model");
 const Trip = require("../trips/trip.model");
 const Destination = require("../destinations/destination.model");
+const DestinationReview = require("../destinations/destinationReview.model");
 const { removeReview } = require("../reviews/reviews.service");
 const { startOfTodayUTC } = require("../bookings/booking.rules");
 const { saveImage, removeImage, uploadsEnabled } = require("../../services/storage");
@@ -135,6 +136,9 @@ async function deleteAccount(user) {
     for (const review of await Review.find({ author: user._id }).select("listing").lean()) {
         await removeReview(review.listing, review._id); // keeps each stay's rating right
     }
+    const reviewed = await DestinationReview.distinct("destination", { author: user._id });
+    await DestinationReview.deleteMany({ author: user._id });
+    await Promise.all(reviewed.map((id) => DestinationReview.refresh(id)));
     const bookings = await Booking.distinct("_id", { guest: user._id });
     await Promise.all([
         BookingNight.deleteMany({ booking: { $in: bookings } }),

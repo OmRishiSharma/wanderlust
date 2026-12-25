@@ -11,6 +11,10 @@ const destinationSchema = new mongoose.Schema(
         images: [{ _id: false, url: { type: String, required: true }, filename: String }],
         geometry: point,
         attractions: [{ _id: false, name: { type: String, required: true }, note: String, geometry: point }],
+        city: { type: String, trim: true, maxlength: 80 },
+        travelTips: [{ type: String, trim: true, maxlength: 200 }],
+        expenses: { stay: Number, food: Number, transport: Number, activities: Number }, // per person per day
+        nearby: [{ _id: false, name: { type: String, required: true }, note: String, geometry: point }],
         rank: { type: Number, default: 100 }, // editorial order for "popular"
         tags: [{ type: String, trim: true, lowercase: true }],
         bestMonths: [{ type: Number, min: 1, max: 12 }],

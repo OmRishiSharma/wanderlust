@@ -4,8 +4,9 @@ import Icon from "../components/ui/Icon.jsx";
 import LoadError from "../components/ui/LoadError.jsx";
 import SelectField from "../components/ui/SelectField.jsx";
 import Skeleton from "../components/ui/Skeleton.jsx";
-import TextField from "../components/ui/TextField.jsx";
-import { PATHS } from "../constants/paths.js";
+import SearchBox from "../features/destinations/SearchBox.jsx";
+import { useState } from "react";
+import { destinationPath, PATHS } from "../constants/paths.js";
 import { SUGGESTIONS } from "../features/ai-assistant/planner.js";
 import DestinationCard from "../features/destinations/DestinationCard.jsx";
 import { useFetch } from "../hooks/useFetch.js";
@@ -16,8 +17,9 @@ const heroAt = (w) => `${sized(HERO, w)}&q=65`;
 
 export default function HomePage() {
     const navigate = useNavigate();
-    const { data, error, loading, reload } = useFetch("/destinations");
+    const { data, error, loading, reload } = useFetch("/destinations?limit=200");
     const all = data?.destinations || [];
+    const [where, setWhere] = useState("");
 
     // One photo per mood, without showing the same place twice.
     const covers = new Map();
@@ -45,7 +47,14 @@ export default function HomePage() {
             </section>
 
             <form className="search-bar container panel" role="search" aria-label="Find a destination" onSubmit={search}>
-                <TextField label="Where to?" name="q" placeholder="Kyoto, Italy, beach…" maxLength={60} />
+                <SearchBox
+                    label="Where to?"
+                    name="q"
+                    placeholder="Kyoto, Italy, beach…"
+                    value={where}
+                    onChange={setWhere}
+                    onPick={(o) => navigate(o.slug ? destinationPath(o.slug) : `${PATHS.explore}?country=${encodeURIComponent(o.label)}`)}
+                />
                 <SelectField label="When?" name="month" defaultValue="">
                     <option value="">Any month</option>
                     {MONTHS.map((month, i) => (

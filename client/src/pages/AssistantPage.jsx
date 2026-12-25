@@ -33,7 +33,7 @@ function answer(text, context, destinations) {
 
 export default function AssistantPage() {
     const [params] = useSearchParams();
-    const { data, error, reload } = useFetch("/destinations");
+    const { data, error, reload } = useFetch("/destinations?limit=200");
     const { user } = useAuth();
     const profile = useFetch(user ? "/account/profile" : null);
     const ready = data && !profile.loading; // a signed-in traveller's usual pace is the starting one

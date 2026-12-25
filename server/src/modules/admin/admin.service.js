@@ -4,6 +4,7 @@ const Listing = require("../listings/listing.model");
 const Booking = require("../bookings/booking.model");
 const Review = require("../reviews/review.model");
 const Destination = require("../destinations/destination.model");
+const DestinationReview = require("../destinations/destinationReview.model");
 const listings = require("../listings/listings.service");
 const { removeReview } = require("../reviews/reviews.service");
 const { deleteAccount } = require("../users/account.service");
@@ -68,11 +69,16 @@ async function deleteUser(actor, id) {
     await deleteAccount(await findOther(actor, id));
 }
 
-const destinationFields = ({ image, lat, lng, attractions, ...rest }) => ({
+const toPoint = (p) => ({ name: p.name, note: p.note, geometry: { type: "Point", coordinates: [p.lng, p.lat] } });
+const fromPoint = (p) => ({ name: p.name, note: p.note || "", lng: p.geometry?.coordinates[0], lat: p.geometry?.coordinates[1] });
+
+const destinationFields = ({ images, lat, lng, attractions, nearby, expenses, ...rest }) => ({
     ...rest,
-    images: [{ url: image }],
+    images: images.map((url) => ({ url })),
     geometry: { type: "Point", coordinates: [lng, lat] },
-    attractions: attractions.map((a) => ({ name: a.name, note: a.note, geometry: { type: "Point", coordinates: [a.lng, a.lat] } })),
+    attractions: attractions.map(toPoint),
+    nearby: nearby.map(toPoint),
+    expenses: expenses || undefined,
 });
 
 const editable = (d) => ({
@@ -81,13 +87,17 @@ const editable = (d) => ({
     country: d.country,
     region: d.region || "",
     description: d.description || "",
-    image: d.images[0] ? d.images[0].url : "",
+    city: d.city || "",
+    images: d.images.map((i) => i.url),
+    travelTips: d.travelTips || [],
+    expenses: d.expenses?.stay === undefined ? null : { stay: d.expenses.stay, food: d.expenses.food, transport: d.expenses.transport, activities: d.expenses.activities },
     tags: d.tags,
     bestMonths: d.bestMonths,
     avgDailyCost: d.avgDailyCost,
     lng: d.geometry ? d.geometry.coordinates[0] : null,
     lat: d.geometry ? d.geometry.coordinates[1] : null,
-    attractions: (d.attractions || []).map((a) => ({ name: a.name, note: a.note || "", lng: a.geometry?.coordinates[0], lat: a.geometry?.coordinates[1] })),
+    attractions: (d.attractions || []).map(fromPoint),
+    nearby: (d.nearby || []).map(fromPoint),
 });
 
 async function listDestinations() {
@@ -97,6 +107,7 @@ async function listDestinations() {
 
 async function createDestination(data) {
     const slug = data.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    if (slug === "suggest") throw new ExpressError(400, "Please choose a different name.");
     if (!slug) throw new ExpressError(400, "The name needs some Latin letters or numbers.");
     if (await Destination.exists({ slug })) throw new ExpressError(409, "A destination with that name already exists.");
     return editable(await Destination.create({ ...destinationFields(data), slug, currency: "INR" }));
@@ -114,6 +125,7 @@ async function updateDestination(slug, data) {
 async function deleteDestination(slug) {
     const doc = await Destination.findOneAndDelete({ slug });
     if (!doc) throw new ExpressError(404, "That destination does not exist.");
+    await DestinationReview.deleteMany({ destination: doc._id });
     await User.updateMany({}, { $pull: { savedDestinations: doc._id, "preferences.preferredDestinations": doc._id } });
 }
 
@@ -140,6 +152,20 @@ async function listReviews({ page }) {
     };
 }
 
+async function listPlaceReviews({ page }) {
+    const { docs, ...rest } = await paged(DestinationReview, {}, page, (x) => x.populate("author", "username").populate("destination", "name"));
+    return {
+        "place-reviews": docs.map((r) => ({ id: String(r._id), rating: r.rating, comment: r.comment, author: r.author?.username || "unknown", place: r.destination?.name || "removed place" })),
+        ...rest,
+    };
+}
+
+async function deletePlaceReview(id) {
+    const review = await DestinationReview.findByIdAndDelete(id);
+    if (!review) throw new ExpressError(404, "That review does not exist.");
+    await DestinationReview.refresh(review.destination);
+}
+
 async function deleteReview(id) {
     const review = await Review.findById(id).select("listing");
     if (!review) throw new ExpressError(404, "That review does not exist.");
@@ -159,4 +185,6 @@ module.exports = {
     deleteStay,
     listReviews,
     deleteReview,
+    listPlaceReviews,
+    deletePlaceReview,
 };

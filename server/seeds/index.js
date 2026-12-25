@@ -14,6 +14,29 @@ const { geocode } = require("../src/services/geocode");
 const { data: baseListings } = require("./data");
 const C = require("./content");
 const { seedDestinations } = require("./destinations");
+const Destination = require("../src/modules/destinations/destination.model");
+const DestinationReview = require("../src/modules/destinations/destinationReview.model");
+
+// Sample opinions from the demo accounts, so ratings can be tried out. Never used by seed:destinations.
+async function seedDestinationReviews(guests) {
+    const NOTES = {
+        5: "One of our favourite trips. We would go back tomorrow.",
+        4: "Really enjoyed it. Plan the popular sights early in the day.",
+        3: "Good to see once, though busier than we expected.",
+    };
+    await DestinationReview.deleteMany({});
+    await DestinationReview.init();
+    const places = await Destination.find().sort({ rank: 1 });
+    for (const [i, place] of places.entries()) {
+        await DestinationReview.insertMany(
+            guests.slice(i % 4, (i % 4) + 1 + (i % 3)).map((guest, j) => {
+                const rating = 5 - ((i + j) % 3);
+                return { destination: place._id, author: guest._id, rating, comment: NOTES[rating] };
+            })
+        );
+        await DestinationReview.refresh(place._id);
+    }
+}
 
 const DEMO_PASSWORD = "Wanderlust#123";
 const CACHE_FILE = path.join(__dirname, "geo-cache.json");
@@ -220,6 +243,7 @@ async function main() {
     console.log(`Created ${upcoming} upcoming bookings.`);
 
     console.log(`Destination guide: ${await seedDestinations()} destinations.`);
+    await seedDestinationReviews(guests);
 
     console.log("\nDemo accounts (password for all: " + DEMO_PASSWORD + ")");
     console.log("  guest: demo_guest   (has 2 completed stays to review, 1 upcoming trip, 4 favourites)");

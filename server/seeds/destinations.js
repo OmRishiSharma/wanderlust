@@ -2,6 +2,7 @@
 // destinations that are missing (matched by slug); existing ones, including admin edits, are kept.   npm run seed:destinations
 const { connect, mongoose } = require("../src/db/connection");
 const Destination = require("../src/modules/destinations/destination.model");
+const DETAILS = require("./destinationDetails");
 
 const photo = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1600&q=70`;
 
@@ -66,6 +67,17 @@ const DATA = [
 
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+function details(slug) {
+    const x = DETAILS[slug];
+    const [stay, food, transport, activities] = x.expenses;
+    return {
+        city: x.city,
+        travelTips: x.tips,
+        expenses: { stay, food, transport, activities },
+        nearby: x.nearby.map(([name, note, lng, lat]) => ({ name, note, geometry: { type: "Point", coordinates: [lng, lat] } })),
+    };
+}
+
 async function seedDestinations() {
     await Destination.init();
     await Destination.bulkWrite(
@@ -76,6 +88,7 @@ async function seedDestinations() {
                     $setOnInsert: {
                         name, country, region, tags, bestMonths, avgDailyCost, description,
                         rank: i + 1,
+                        ...details(slugify(name)),
                         currency: "INR",
                         images: [{ url: photo(photoId) }],
                         geometry: { type: "Point", coordinates },
@@ -85,6 +98,15 @@ async function seedDestinations() {
                 upsert: true,
             },
         }))
+    );
+    // Destinations added by an earlier version get the newer details, only where a field is missing.
+    await Destination.bulkWrite(
+        DATA.flatMap(([name]) => {
+            const slug = slugify(name);
+            return Object.entries(details(slug)).map(([field, value]) => ({
+                updateOne: { filter: { slug, [field + (field === "expenses" ? ".stay" : "")]: { $exists: false } }, update: { $set: { [field]: value } } },
+            }));
+        })
     );
     return DATA.length;
 }

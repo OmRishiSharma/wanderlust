@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.0.0 (in progress): Phase 5, destination discovery
+
+- Search with autocomplete; filters for category, country, daily budget, rating and season or month; six sort orders; 12 results a page. All of it lives in the URL.
+- Destination pages gained travel tips, an expense breakdown with trip length, nearby places with distances, a map switch and traveller reviews.
+- Save or remove a destination from any card.
+- Reviews: one per person per destination; the author or an admin can delete. Destination ratings now come from these (previously from stay reviews in the same country).
+- Model: added `city`, `travelTips`, `expenses`, `nearby`. Spec names map to existing fields: categories = `tags`, averageRating = `avgRating`, estimatedCost = `avgDailyCost`, bestSeason = `bestMonths`, coordinates = `geometry`.
+- API: `GET /api/v1/destinations/suggest`, `POST` and `DELETE` `/api/v1/destinations/:slug/reviews`. The list is now paged (12 by default).
+- Run `npm run seed:destinations` to add the new details to existing destinations; it fills only missing fields.
+
 ## v2.0.0 (in progress): Phase 4, accounts
 
 - React screens for forgot password, reset, email verification, profile and preferences, account settings and administration.

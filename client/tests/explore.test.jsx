@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";
+import { AuthProvider } from "../src/features/auth/AuthProvider.jsx";
 import ExplorePage from "../src/pages/ExplorePage.jsx";
 
 const kyoto = { slug: "kyoto", name: "Kyoto", country: "Japan", image: "", avgDailyCost: 11000, currency: "INR", rating: null, tags: ["culture"] };
@@ -13,13 +14,16 @@ afterEach(() => {
 test("asks the API for the chosen category and explains an empty result", async () => {
     const asked = [];
     vi.stubGlobal("fetch", async (url) => {
+        if (url.endsWith("/auth/me")) return { ok: true, status: 200, json: async () => ({ user: null }) };
         asked.push(url);
         const empty = url.includes("tag=culture");
-        return { ok: true, status: 200, json: async () => ({ destinations: empty ? [] : [kyoto], tags: ["culture"] }) };
+        return { ok: true, status: 200, json: async () => ({ destinations: empty ? [] : [kyoto], total: empty ? 0 : 1, page: 1, pages: 1, countries: ["Japan"], tags: ["culture"] }) };
     });
     render(
         <MemoryRouter initialEntries={["/explore"]}>
-            <ExplorePage />
+            <AuthProvider>
+                <ExplorePage />
+            </AuthProvider>
         </MemoryRouter>
     );
 

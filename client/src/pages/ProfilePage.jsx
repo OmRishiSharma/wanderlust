@@ -19,7 +19,7 @@ const title = (s) => s[0].toUpperCase() + s.slice(1);
 
 export default function ProfilePage() {
     const profile = useFetch("/account/profile");
-    const catalogue = useFetch("/destinations");
+    const catalogue = useFetch("/destinations?limit=200");
     const dashboard = useFetch("/me/dashboard");
     const error = profile.error || catalogue.error;
 

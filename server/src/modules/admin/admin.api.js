@@ -27,4 +27,7 @@ router.delete("/stays/:id", wrapAsync(async (req, res) => (await admin.deleteSta
 router.get("/reviews", wrapAsync(async (req, res) => res.json(await admin.listReviews(req.query))));
 router.delete("/reviews/:id", wrapAsync(async (req, res) => (await admin.deleteReview(req.params.id), done(res))));
 
+router.get("/place-reviews", wrapAsync(async (req, res) => res.json(await admin.listPlaceReviews(req.query))));
+router.delete("/place-reviews/:id", wrapAsync(async (req, res) => (await admin.deletePlaceReview(req.params.id), done(res))));
+
 module.exports = router;

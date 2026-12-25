@@ -168,9 +168,9 @@ test("admin routes refuse guests and users; admins manage users and content", as
     await admin.call("PATCH", `/admin/users/${target._id}`, { suspended: false });
     assert.equal((await api("tariq")).status, 200);
 
-    const place = { name: "Test Town", country: "India", description: "A place made for a test.", image: "https://images.unsplash.com/photo-1?w=800",
+    const place = { name: "Test Town", country: "India", description: "A place made for a test.", images: ["https://images.unsplash.com/photo-1?w=800"],
         avgDailyCost: 100, lat: 10, lng: 20, attractions: [{ name: "Old well", lat: 10, lng: 20 }] };
-    assert.equal((await admin.call("POST", "/admin/destinations", { ...place, image: "https://evil.example/x.jpg" })).status, 400);
+    assert.equal((await admin.call("POST", "/admin/destinations", { ...place, images: ["https://evil.example/x.jpg"] })).status, 400);
     assert.equal((await admin.call("POST", "/admin/destinations", place)).status, 201);
     assert.equal((await admin.call("PUT", "/admin/destinations/test-town", { ...place, name: "Renamed" })).body.destination.slug, "test-town");
     await seedDestinations(); // must not undo admin edits
