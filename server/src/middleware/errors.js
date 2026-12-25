@@ -27,6 +27,9 @@ module.exports.errorHandler = (err, req, res, next) => {
         message = "That page or item does not exist.";
     } else if (err.name === "ValidationError") {
         statusCode = 400;
+    } else if (err.name === "VersionError") {
+        statusCode = 409; // two people changed the same day at once
+        message = "Someone else changed this at the same moment. Please try again.";
     } else if (err.code === 11000) {
         statusCode = 409;
         message = "That already exists.";

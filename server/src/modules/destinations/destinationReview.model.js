@@ -8,6 +8,7 @@ const schema = new Schema(
         author: { type: Schema.Types.ObjectId, ref: "User", required: true },
         rating: { type: Number, required: true, min: 1, max: 5 },
         comment: { type: String, required: true, trim: true, maxlength: 1000 },
+        images: [{ _id: false, url: { type: String, required: true }, filename: String }],
     },
     { timestamps: true }
 );

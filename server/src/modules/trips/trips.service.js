@@ -6,6 +6,9 @@ const ItineraryDay = require("../itinerary/itineraryDay.model");
 const Expense = require("../expenses/expense.model");
 const Receipt = require("../expenses/receipt.model");
 const Destination = require("../destinations/destination.model");
+const { findFor, roleOf, onTrip } = require("./access");
+const { removeForTrips } = require("./members.service");
+const realtime = require("../../realtime");
 const currency = require("../../services/currency");
 const routing = require("../tools/routing");
 const ExpressError = require("../../utils/ExpressError");
@@ -29,11 +32,6 @@ function assertRange(start, end) {
     if (dayCount(start, end) > MAX_DAYS) throw new ExpressError(400, `A trip can be at most ${MAX_DAYS} days.`);
 }
 
-async function findOwn(tripId, userId) {
-    const trip = await Trip.findOne({ _id: tripId, owner: userId });
-    if (!trip) throw new ExpressError(404, "That trip does not exist.");
-    return trip;
-}
 
 const daysOf = (tripId) => ItineraryDay.find({ trip: tripId }).sort({ date: 1 });
 
@@ -93,7 +91,9 @@ async function view(trip) {
         ...summary(trip, days),
         description: trip.description || "",
         preferences: { travelStyle: p.travelStyle || "", pace: p.pace || "", interests: [...(p.interests || [])] },
-        shareToken: trip.shareToken || null,
+        role: trip.$locals?.role || "owner",
+        // the public link is the owner's to hand out
+        shareToken: (trip.$locals?.role || "owner") === "owner" ? trip.shareToken || null : null,
         // lets the planner offer the destination's sights as ready-made activities
         guide: destination && {
             slug: destination.slug,
@@ -107,9 +107,9 @@ async function view(trip) {
 
 async function list(userId) {
     await currency.ensureRates();
-    const trips = await Trip.find({ owner: userId }).sort({ startDate: -1, _id: -1 }).limit(MAX_TRIPS).lean();
+    const trips = await Trip.find(onTrip(userId)).sort({ startDate: -1, _id: -1 }).limit(MAX_TRIPS).lean();
     const days = await ItineraryDay.find({ trip: { $in: trips.map((t) => t._id) } }).lean();
-    return trips.map((t) => summary(t, days.filter((d) => String(d.trip) === String(t._id)).sort((a, b) => a.date - b.date)));
+    return trips.map((t) => ({ ...summary(t, days.filter((d) => String(d.trip) === String(t._id)).sort((a, b) => a.date - b.date)), role: roleOf({ ...t, collaborators: t.collaborators || [] }, userId) }));
 }
 
 // ---- trips --------------------------------------------------------------------------------------
@@ -164,7 +164,7 @@ async function redate(trip, start, end, removeExtraDays) {
 }
 
 async function update(tripId, userId, data) {
-    const trip = await findOwn(tripId, userId);
+    const trip = await findFor(tripId, userId, "owner");
     const start = data.startDate ? toDate(data.startDate) : trip.startDate;
     const end = data.endDate ? toDate(data.endDate) : trip.endDate;
     assertRange(start, end);
@@ -186,19 +186,20 @@ async function removeAll(tripIds) {
         ItineraryDay.deleteMany({ trip: { $in: tripIds } }),
         Expense.deleteMany({ trip: { $in: tripIds } }),
         Receipt.deleteMany({ trip: { $in: tripIds } }),
+        removeForTrips(tripIds),
         Trip.deleteMany({ _id: { $in: tripIds } }),
     ]);
 }
 
 async function remove(tripId, userId) {
-    await removeAll([(await findOwn(tripId, userId))._id]);
+    await removeAll([(await findFor(tripId, userId, "owner"))._id]);
 }
 
 async function duplicate(tripId, userId) {
     await assertRoom(userId);
-    const source = await findOwn(tripId, userId);
+    const source = await findFor(tripId, userId, "viewer");
     const { _id, createdAt, updatedAt, shareToken, ...fields } = source.toObject();
-    const copy = await Trip.create({ ...fields, title: `Copy of ${source.title}`.slice(0, 120), status: "planning", visibility: "private", collaborators: [] });
+    const copy = await Trip.create({ ...fields, title: `Copy of ${source.title}`.slice(0, 120), status: "planning", visibility: "private", collaborators: [], owner: userId, people: (fields.people || []).map((p) => ({ name: p.name })) });
     const days = await daysOf(source._id).lean();
     await ItineraryDay.insertMany(
         days.map((d) => ({ trip: copy._id, date: d.date, title: d.title, activities: d.activities.map(({ _id: ignored, ...a }) => a) }))
@@ -234,7 +235,7 @@ function applyActivity(activity, data) {
 }
 
 async function renameDay(tripId, dayId, userId, { title }) {
-    const trip = await findOwn(tripId, userId);
+    const trip = await findFor(tripId, userId, "editor");
     const day = await findDay(trip._id, dayId);
     day.title = title || undefined;
     await day.save();
@@ -242,7 +243,7 @@ async function renameDay(tripId, dayId, userId, { title }) {
 }
 
 async function addActivity(tripId, dayId, userId, data) {
-    const trip = await findOwn(tripId, userId);
+    const trip = await findFor(tripId, userId, "editor");
     const day = await findDay(trip._id, dayId);
     if (day.activities.length >= MAX_ACTIVITIES) throw new ExpressError(409, `A day can hold up to ${MAX_ACTIVITIES} activities.`);
     day.activities.push({ title: data.title });
@@ -252,7 +253,7 @@ async function addActivity(tripId, dayId, userId, data) {
 }
 
 async function updateActivity(tripId, activityId, userId, data) {
-    const trip = await findOwn(tripId, userId);
+    const trip = await findFor(tripId, userId, "editor");
     const { day, activity } = await findActivity(trip._id, activityId);
     applyActivity(activity, data);
     await day.save();
@@ -260,7 +261,7 @@ async function updateActivity(tripId, activityId, userId, data) {
 }
 
 async function removeActivity(tripId, activityId, userId) {
-    const trip = await findOwn(tripId, userId);
+    const trip = await findFor(tripId, userId, "editor");
     const { day, activity } = await findActivity(trip._id, activityId);
     activity.deleteOne();
     await day.save();
@@ -269,7 +270,7 @@ async function removeActivity(tripId, activityId, userId) {
 
 // Reorders within a day or moves to another day of the same trip.
 async function moveActivity(tripId, activityId, userId, { dayId, index }) {
-    const trip = await findOwn(tripId, userId);
+    const trip = await findFor(tripId, userId, "editor");
     const { day: from, activity } = await findActivity(trip._id, activityId);
     const to = String(from._id) === dayId ? from : await findDay(trip._id, dayId);
     if (to !== from && to.activities.length >= MAX_ACTIVITIES) throw new ExpressError(409, `A day can hold up to ${MAX_ACTIVITIES} activities.`);
@@ -284,7 +285,7 @@ async function moveActivity(tripId, activityId, userId, { dayId, index }) {
 
 // Puts a day's activities in the given order; the ids must be exactly the day's own.
 async function reorderDay(tripId, dayId, userId, { activityIds }) {
-    const trip = await findOwn(tripId, userId);
+    const trip = await findFor(tripId, userId, "editor");
     const day = await findDay(trip._id, dayId);
     const byId = new Map(day.activities.map((a) => [String(a._id), a.toObject()]));
     if (activityIds.length !== byId.size || !activityIds.every((id) => byId.has(id))) {
@@ -298,7 +299,7 @@ async function reorderDay(tripId, dayId, userId, { activityIds }) {
 // The route through a day's located activities in their current order, and a quicker order
 // if there is one. Activities without a location keep their place in the list.
 async function dayRoute(tripId, dayId, userId, mode) {
-    const trip = await findOwn(tripId, userId);
+    const trip = await findFor(tripId, userId, "viewer");
     const day = await findDay(trip._id, dayId);
     const activities = day.activities.map(toActivity);
     const stops = activities.filter((a) => a.coordinates);
@@ -346,7 +347,7 @@ async function createWithPlan(userId, data, plan) {
         for (const a of (plan[i]?.activities || []).slice(0, MAX_ACTIVITIES)) fromPlan(day, a, data.currency);
         await day.save();
     }
-    return view(await findOwn(id, userId));
+    return view(await findFor(id, userId, "owner"));
 }
 
 // Changes when anything on the listed days changes.
@@ -359,7 +360,7 @@ const fingerprint = (days, numbers) =>
 // Replaces the listed days. An activity named by keepId keeps everything it had (notes,
 // cost, location); only its place in the day and, if given, its start time change.
 async function replaceDays(tripId, userId, changes, code) {
-    const trip = await findOwn(tripId, userId);
+    const trip = await findFor(tripId, userId, "editor");
     const days = await daysOf(trip._id);
     for (const change of changes) {
         const day = days[change.number - 1];
@@ -376,13 +377,14 @@ async function replaceDays(tripId, userId, changes, code) {
         if (change.title) day.title = change.title;
         await day.save();
     }
+    realtime.notify(trip._id); // also reached from the assistant, not only the trip routes
     return view(trip);
 }
 
 // ---- sharing ------------------------------------------------------------------------------------
 
 async function share(tripId, userId) {
-    const trip = await findOwn(tripId, userId);
+    const trip = await findFor(tripId, userId, "owner");
     if (!trip.shareToken) {
         trip.shareToken = crypto.randomBytes(24).toString("hex"); // unguessable; removing it revokes the link
         trip.visibility = "unlisted";
@@ -392,7 +394,7 @@ async function share(tripId, userId) {
 }
 
 async function unshare(tripId, userId) {
-    const trip = await findOwn(tripId, userId);
+    const trip = await findFor(tripId, userId, "owner");
     trip.shareToken = undefined;
     trip.visibility = "private";
     await trip.save();
@@ -421,4 +423,4 @@ async function shared(token) {
     };
 }
 
-module.exports = { createWithPlan, reorderDay, dayRoute, replaceDays, fingerprint, list, view, findOwn, create, update, remove, removeAll, duplicate, renameDay, addActivity, updateActivity, removeActivity, moveActivity, share, unshare, shared };
+module.exports = { createWithPlan, reorderDay, dayRoute, replaceDays, fingerprint, list, view, create, update, remove, removeAll, duplicate, renameDay, addActivity, updateActivity, removeActivity, moveActivity, share, unshare, shared };

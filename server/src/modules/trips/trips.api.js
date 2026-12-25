@@ -7,6 +7,7 @@ const { objectId } = require("../../middleware/params");
 const { apiLimiter } = require("../../middleware/rateLimit");
 const trips = require("./trips.service");
 const v = require("./trips.validation");
+const { findFor } = require("./access");
 const { MODES } = require("../tools/routing");
 
 router.use(requireAuth);
@@ -19,7 +20,7 @@ const trip = (run, status = 200) => wrapAsync(async (req, res) => res.status(sta
 
 router.get("/", wrapAsync(async (req, res) => res.json({ trips: await trips.list(req.user._id) })));
 router.post("/", creating, v.validateTrip, trip((req, p, me) => trips.create(me, req.body), 201));
-router.get("/:tripId", trip(async (req, p, me) => trips.view(await trips.findOwn(p.tripId, me))));
+router.get("/:tripId", trip(async (req, p, me) => trips.view(await findFor(p.tripId, me, "viewer"))));
 router.patch("/:tripId", v.validateTripUpdate, trip((req, p, me) => trips.update(p.tripId, me, req.body)));
 router.delete("/:tripId", wrapAsync(async (req, res) => {
     await trips.remove(req.params.tripId, req.user._id);

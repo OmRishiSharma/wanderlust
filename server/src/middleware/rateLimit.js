@@ -10,7 +10,8 @@ const base = (limit, windowMs, handler) =>
         limit,
         standardHeaders: "draft-7",
         legacyHeaders: false,
-        skip: () => config.isTest && !process.env.TEST_RATE_LIMIT,
+        // the browser tests sign up more people than one address may in an hour; ignored in production
+        skip: () => (config.isTest && !process.env.TEST_RATE_LIMIT) || (!config.isProd && process.env.DISABLE_RATE_LIMIT === "1"),
         handler,
     });
 

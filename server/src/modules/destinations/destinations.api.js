@@ -4,6 +4,7 @@ const Joi = require("joi");
 const wrapAsync = require("../../utils/wrapAsync");
 const ExpressError = require("../../utils/ExpressError");
 const validate = require("../../middleware/validate");
+const { parseImages } = require("../../services/storage");
 const { requireAuth } = require("../../middleware/auth");
 const { objectId } = require("../../middleware/params");
 const { apiLimiter } = require("../../middleware/rateLimit");
@@ -28,6 +29,8 @@ const querySchema = Joi.object({
     limit: Joi.number().integer().min(1).max(200).default(12),
 });
 const reviewSchema = Joi.object({ rating: Joi.number().integer().min(1).max(5).required(), comment: Joi.string().trim().min(3).max(1000).required() });
+const editSchema = reviewSchema.keys({ remove: Joi.alternatives(Joi.array().items(Joi.string().max(500)).max(4), Joi.string().max(500)) });
+const ratingSchema = Joi.object({ name: Joi.string().max(120).required(), rating: Joi.number().integer().min(1).max(5).required() });
 
 router.get(
     "/",
@@ -50,16 +53,18 @@ router.post(
     requireAuth,
     wrapAsync(async (req, res) => res.json({ saved: await destinations.toggleSaved(req.params.slug, req.user) }))
 );
-router.post(
-    "/:slug/reviews",
-    requireAuth,
-    apiLimiter(15, 60 * 60 * 1000),
-    validate(reviewSchema),
-    wrapAsync(async (req, res) => {
-        await destinations.addReview(req.params.slug, req.user, req.body);
-        res.status(201).json({ ok: true });
-    })
-);
+const writing = apiLimiter(15, 60 * 60 * 1000);
+router.post("/:slug/reviews", requireAuth, writing, parseImages, validate(reviewSchema), wrapAsync(async (req, res) => {
+    await destinations.addReview(req.params.slug, req.user, req.body, req.files);
+    res.status(201).json({ ok: true });
+}));
+router.patch("/:slug/reviews/:reviewId", requireAuth, writing, parseImages, validate(editSchema), wrapAsync(async (req, res) => {
+    await destinations.editReview(req.params.slug, req.params.reviewId, req.user, req.body, req.files);
+    res.json({ ok: true });
+}));
+router.put("/:slug/attractions/rating", requireAuth, apiLimiter(100, 60 * 60 * 1000), validate(ratingSchema), wrapAsync(async (req, res) => {
+    res.json(await destinations.rateAttraction(req.params.slug, req.user, req.body));
+}));
 router.delete(
     "/:slug/reviews/:reviewId",
     requireAuth,

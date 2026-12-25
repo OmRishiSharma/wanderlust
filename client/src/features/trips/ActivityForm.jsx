@@ -100,7 +100,7 @@ export default function ActivityForm({ trip, day, activity, onSaved }) {
                 <TextField label="Longitude" type="number" step="any" min={-180} max={180} {...at("lng")} />
             </div>
             <div className="field">
-                <label htmlFor="activity-notes">Notes (only you see these)</label>
+                <label htmlFor="activity-notes">Notes (not shown on the public link)</label>
                 <textarea id="activity-notes" name="notes" className="input" rows={3} maxLength={1000} defaultValue={a.notes || ""} />
             </div>
             <Button type="submit" busy={busy}>

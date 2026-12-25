@@ -27,8 +27,11 @@ async function start() {
         console.log(`Wanderlust running on http://localhost:${config.port} (${config.env})`);
     });
 
+    require("./realtime").attach(server, app.get("sessions"));
+
     const shutdown = (signal) => {
         console.log(`${signal} received, shutting down…`);
+        require("./realtime").close(); // open connections would keep the server waiting
         server.close(async () => {
             await mongoose.disconnect();
             process.exit(0);

@@ -22,7 +22,7 @@ module.exports = defineConfig({
         reuseExistingServer: false,
         env: {
             PORT: String(PORT), MONGO_URL: E2E_DB, SESSION_SECRET: "e2e-only-secret", NODE_ENV: "development",
-            GEMINI_API_KEY: "e2e", GEMINI_BASE_URL: "http://localhost:8302",
+            DISABLE_RATE_LIMIT: "1", GEMINI_API_KEY: "e2e", GEMINI_BASE_URL: "http://localhost:8302",
             ...travelEnv("http://localhost:8303"),
         },
         },

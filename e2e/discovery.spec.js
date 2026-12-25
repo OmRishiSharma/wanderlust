@@ -69,7 +69,7 @@ test("save from a card, then review a place and delete the review", async ({ pag
     await expect(heart).toHaveAttribute("aria-pressed", "false");
 
     await page.goto("/app/destinations/rome");
-    await page.getByLabel("Your rating").selectOption("4");
+    await page.getByLabel("Your rating", { exact: true }).selectOption("4");
     await page.getByLabel("Your experience").fill("Walk everywhere and start early.");
     await page.getByRole("button", { name: "Post review" }).click();
     await expect(page.getByText("Walk everywhere and start early.")).toBeVisible();

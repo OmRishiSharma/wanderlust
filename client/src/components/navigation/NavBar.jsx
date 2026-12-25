@@ -32,6 +32,7 @@ export default function NavBar() {
                     <NavLink to={PATHS.explore}>Explore</NavLink>
                     <NavLink to={PATHS.assistant}>WanderAI</NavLink>
                     <NavLink to={PATHS.tools}>Tools</NavLink>
+                    <NavLink to={PATHS.community}>Community</NavLink>
                     {/* a plain link: stays are still served by Express */}
                     <a href="/listings">Stays</a>
                     {user ? (

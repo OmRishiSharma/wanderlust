@@ -3,6 +3,7 @@ import EmptyState from "../components/ui/EmptyState.jsx";
 import LoadError from "../components/ui/LoadError.jsx";
 import Skeleton from "../components/ui/Skeleton.jsx";
 import { PATHS, tripPath } from "../constants/paths.js";
+import Invitations from "../features/collab/Invitations.jsx";
 import { useFetch } from "../hooks/useFetch.js";
 import { date, money } from "../utils/format.js";
 
@@ -26,6 +27,7 @@ export default function TripsPage() {
                     Plan a new trip
                 </Link>
             </header>
+            <Invitations />
             {error && <LoadError error={error} onRetry={reload} />}
             {!data && !error && <Skeleton count={3} label="Loading your trips" />}
             {data && trips.length === 0 && (
@@ -43,7 +45,10 @@ export default function TripsPage() {
                                     <li key={t.id}>
                                         <article className="dest-card">
                                             <div className="body">
-                                                <p className="eyebrow">{t.destination}</p>
+                                                <p className="eyebrow">
+                                                    {t.destination}
+                                                    {t.role !== "owner" && " · Shared with you"}
+                                                </p>
                                                 <h3 className="dest-title">
                                                     <Link to={tripPath(t.id)}>{t.title}</Link>
                                                 </h3>

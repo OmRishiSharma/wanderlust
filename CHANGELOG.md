@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.0.0 (in progress): Phase 10, community and shared trips
+
+- Community: travel posts and blogs with up to six photos, likes, comments, following, a "Following" feed and public traveller profiles. Anyone can read; writing needs an account.
+- Reviews: photos on destination reviews, editing your own review, and star ratings for individual sights.
+- Reporting of posts, comments and reviews, with a Reports tab for administrators (keep or remove).
+- Shared trips: invite people by username as editor or viewer; they accept or decline. Editors change the plan and expenses, viewers read, suggest places and vote. Only the owner can edit trip details, share a public link, delete the trip or manage people.
+- Live updates with Socket.IO. Where a live connection is unavailable (serverless hosting), a shared trip is checked every 20 seconds.
+- People you invite see everything on the trip, including notes, costs, expenses and receipts. The invite form and privacy policy say so.
+- Two people changing the same thing at once now get a clear "reload and try again" message.
+- Deleting an account also removes its posts, comments, likes, follows, ratings, votes and review photos.
+- API under `/api/v1`: `community`, `invitations`, `trips/:id/{members,invitations,suggestions,votes}`, review editing and attraction ratings, `admin/reports`.
+
 ## v2.0.0 (in progress): Phase 9, budget and expenses
 
 - A budget page for every trip: total budget and six categories (transport, accommodation, food, activities, shopping, miscellaneous).

@@ -1,4 +1,7 @@
 // Destination discovery: search, filters, details, saved places and traveller reviews.
+const AttractionRating = require("./attractionRating.model");
+const { Report } = require("../community/social.models");
+const { saveImages, removeImage } = require("../../services/storage");
 const countryCurrency = require("../tools/countryCurrency");
 const Destination = require("./destination.model");
 const DestinationReview = require("./destinationReview.model");
@@ -104,6 +107,7 @@ async function detail(slug, user) {
     const d = await findBySlug(slug);
     const here = d.geometry ? d.geometry.coordinates : null;
     const mine = user ? await DestinationReview.findOne({ destination: d._id, author: user._id }).lean() : null;
+    const ratings = await attractionRatings(d._id, user);
     const [reviews, stays, similar] = await Promise.all([
         DestinationReview.find({ destination: d._id }).sort({ createdAt: -1 }).limit(20).populate("author", "username displayName").lean(),
         Listing.find({ country: d.country }).sort({ avgRating: -1, reviewCount: -1 }).limit(4).lean(),
@@ -119,7 +123,7 @@ async function detail(slug, user) {
             description: d.description,
             localCurrency: countryCurrency[d.country] || null,
             images: d.images.map((i) => i.url),
-            attractions: (d.attractions || []).map(point),
+            attractions: (d.attractions || []).map((a) => ({ ...point(a), rating: null, ratings: 0, myRating: null, ...ratings[a.name] })),
             travelTips: d.travelTips || [],
             expenses: e.stay === undefined ? null : { stay: e.stay, food: e.food, transport: e.transport, activities: e.activities },
             nearby: (d.nearby || []).map((n) => ({ ...point(n), distanceKm: here && n.geometry ? distanceKm(here, n.geometry.coordinates) : null })),
@@ -137,6 +141,10 @@ async function detail(slug, user) {
             id: String(r._id),
             rating: r.rating,
             comment: r.comment,
+            images: (r.images || []).map((i) => ({ url: i.url, id: i.filename || i.url })),
+            mine: Boolean(user && r.author && String(r.author._id) === String(user._id)),
+            username: r.author ? r.author.username : null,
+            edited: r.updatedAt - r.createdAt > 60000,
             author: r.author ? r.author.displayName || r.author.username : "Former member",
             createdAt: r.createdAt,
             canDelete: Boolean(user && (isAdmin || (r.author && String(r.author._id) === String(user._id)))),
@@ -154,14 +162,41 @@ async function toggleSaved(slug, user) {
     return !has;
 }
 
-async function addReview(slug, user, { rating, comment }) {
+const MAX_REVIEW_PHOTOS = 4;
+
+function assertPhotos(count) {
+    if (count > MAX_REVIEW_PHOTOS) throw new ExpressError(400, `A review can have up to ${MAX_REVIEW_PHOTOS} photos.`);
+}
+
+async function addReview(slug, user, { rating, comment }, files = []) {
     const d = await findBySlug(slug);
+    const already = () => new ExpressError(409, "You've already reviewed this place. Edit your review instead.");
+    if (await DestinationReview.exists({ destination: d._id, author: user._id })) throw already();
+    assertPhotos(files.length);
+    const images = await saveImages(files);
     try {
-        await DestinationReview.create({ destination: d._id, author: user._id, rating, comment });
+        await DestinationReview.create({ destination: d._id, author: user._id, rating, comment, images });
     } catch (err) {
-        if (err.code === 11000) throw new ExpressError(409, "You've already reviewed this place. Delete your review to write a new one.");
+        await Promise.all(images.map(removeImage));
+        if (err.code === 11000) throw already();
         throw err;
     }
+    await DestinationReview.refresh(d._id);
+}
+
+// Only the author changes a review.
+async function editReview(slug, reviewId, user, { rating, comment, remove }, files = []) {
+    const d = await findBySlug(slug);
+    const review = await DestinationReview.findOne({ _id: reviewId, destination: d._id, author: user._id });
+    if (!review) throw new ExpressError(404, "That review does not exist, or is not yours.");
+    const drop = new Set([].concat(remove || []));
+    const removed = review.images.filter((i) => drop.has(i.filename || i.url));
+    const kept = review.images.filter((i) => !drop.has(i.filename || i.url));
+    assertPhotos(kept.length + files.length);
+    const added = await saveImages(files);
+    review.set({ rating, comment, images: [...kept, ...added] });
+    await review.save();
+    await Promise.all(removed.map(removeImage));
     await DestinationReview.refresh(d._id);
 }
 
@@ -169,8 +204,28 @@ async function addReview(slug, user, { rating, comment }) {
 async function removeReview(slug, reviewId, user) {
     const d = await findBySlug(slug);
     const filter = { _id: reviewId, destination: d._id, ...(user.role !== "admin" && { author: user._id }) };
-    if (!(await DestinationReview.findOneAndDelete(filter))) throw new ExpressError(404, "That review does not exist, or is not yours.");
+    const gone = await DestinationReview.findOneAndDelete(filter);
+    if (!gone) throw new ExpressError(404, "That review does not exist, or is not yours.");
+    await Promise.all([Report.deleteMany({ target: gone._id }), ...gone.images.map(removeImage)]);
     await DestinationReview.refresh(d._id);
+}
+
+// { "Sight name": { rating, ratings, myRating } }
+async function attractionRatings(destinationId, user) {
+    const [rows, mine] = await Promise.all([
+        AttractionRating.aggregate([{ $match: { destination: destinationId } }, { $group: { _id: "$attraction", avg: { $avg: "$rating" }, count: { $sum: 1 } } }]),
+        user ? AttractionRating.find({ destination: destinationId, author: user._id }).lean() : [],
+    ]);
+    const own = Object.fromEntries(mine.map((m) => [m.attraction, m.rating]));
+    return Object.fromEntries(rows.map((r) => [r._id, { rating: Math.round(r.avg * 10) / 10, ratings: r.count, myRating: own[r._id] || null }]));
+}
+
+async function rateAttraction(slug, user, { name, rating }) {
+    const d = await findBySlug(slug);
+    if (!d.attractions.some((a) => a.name === name)) throw new ExpressError(404, "That sight is not in this guide.");
+    const key = { destination: d._id, attraction: name, author: user._id };
+    await AttractionRating.updateOne(key, { rating }, { upsert: true });
+    return (await attractionRatings(d._id, user))[name];
 }
 
 async function savedFor(userId) {
@@ -192,4 +247,4 @@ async function recommend({ interests, preferred, maxCost, exclude }) {
         .map((d) => card(d, new Set()));
 }
 
-module.exports = { SORTS, SEASONS, list, suggest, detail, toggleSaved, addReview, removeReview, savedFor, recommend, distanceKm };
+module.exports = { SORTS, SEASONS, list, suggest, detail, toggleSaved, addReview, editReview, rateAttraction, removeReview, savedFor, recommend, distanceKm };

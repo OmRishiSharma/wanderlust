@@ -58,7 +58,7 @@ docs/                   audit and contributor guide
 | trips | Live | JSON API, service, validation; owns trips and their itinerary days |
 | itinerary | Model | itinerary days, written only through the trips service |
 | expenses | Live | budgets, expenses, receipts, splitting, CSV report, suggestions |
-| community | Model only | routes and services arrive with its phase |
+| community | Live | posts, comments, likes, follows, public profiles, reports |
 | ai | Live | conversations, Gemini client, reply schema, versioned prompts, limits and usage, basic mode |
 
 A module uses these file names, adding only what it needs:
@@ -81,6 +81,12 @@ browser → `/api/v1/tools` (rate limit, Joi) → `modules/tools` → `services/
 
 `modules/expenses`: every call first loads the trip as the signed-in user's own. Sums, warnings and splitting are pure functions in `summary.js`. Category budgets and the people who share costs sit on the Trip. Receipt files are documents in MongoDB (`Receipt`), not public uploads.
 
+## Shared trips
+
+`trips/access.js` is the single permission check: `viewer` < `editor` < `owner`. People who are not on a trip get 404, a role that is too low gets 403. Invitations must be accepted before anyone is added.
+
+`realtime.js` runs Socket.IO on the same server and session. A socket may only join a trip its user is on, from the same origin, and is removed from the room when the user is. It sends just `trip:changed`; the client then reads the data again through the API, so permissions are enforced in one place. Without a socket the client polls shared trips every 20 seconds. With more than one server instance this needs a Socket.IO adapter.
+
 ## WanderAI
 
 browser → `/api/v1/ai` (session, CSRF, rate limit, Joi) → context (preferences, catalogue, the chosen trip without notes) → Gemini → schema validation → stored proposal → **Save / Apply by the traveller** → trips service.
@@ -100,9 +106,11 @@ The model has no database access and no tools. It cannot choose which record is 
 | ItineraryDay | one per (trip, date), with ordered activities |
 | Expense | trip, amount, currency and value in trip currency, category, method, payer and split (names on the trip) |
 | Receipt | one private file per expense |
-| Post | blog or shared itinerary, draft or published |
+| Post | travel post or blog with photos and a like count |
+| Comment, Like, Follow, Report | community interactions; one like and one follow per pair |
+| AttractionRating | one per traveller and sight |
+| TripInvitation, TripSuggestion, TripVote | joining, suggested places and votes on a shared trip |
 
-Trip, ItineraryDay and Expense are in use. Post is a first draft. Expect changes when their features are built.
 
 ## JSON API (`/api/v1`)
 
@@ -117,6 +125,11 @@ Trip, ItineraryDay and Expense are in use. Post is a first draft. Expect changes
 | `/tools/{weather,route,nearby,rates,currencies}`, `/tools/places` | travel information; place search needs a session |
 | `GET /trips/:id/days/:dayId/route`, `PUT .../order` | a day's route and suggested order; apply an order |
 | `/trips/:id/{budget,people,expenses}`, `.../receipt`, `expenses.csv` | budget screen, expenses, receipts, report |
+| `/community/posts`, `.../like`, `.../comments` | posts, blogs, likes and comments |
+| `/community/travellers/:username`, `.../follow`, `POST /community/reports` | public profiles, following, reporting |
+| `/invitations`, `/trips/:id/{members,invitations,suggestions,votes}` | shared trips |
+| `/destinations/:slug/reviews`, `.../attractions/rating` | reviews with photos, sight ratings |
+| `GET /admin/reports`, `POST /admin/reports/:id` | moderation |
 | `GET /csrf` | token for the `x-csrf-token` header |
 | `GET /auth/me` | current user, or `null` |
 | `POST /auth/register`, `/auth/login`, `/auth/logout` | return `{ user, csrfToken }` |

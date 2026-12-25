@@ -10,6 +10,9 @@ export const PATHS = {
     settings: "/settings",
     admin: "/admin",
     tools: "/tools",
+    community: "/community",
+    post: "/community/:id",
+    traveller: "/travellers/:username",
     trips: "/trips",
     newTrip: "/trips/new",
     trip: "/trips/:id",
@@ -21,4 +24,6 @@ export const PATHS = {
 };
 export const destinationPath = (slug) => `/destinations/${encodeURIComponent(slug)}`;
 export const budgetPath = (id) => `/trips/${encodeURIComponent(id)}/budget`;
+export const postPath = (id) => `/community/${encodeURIComponent(id)}`;
+export const travellerPath = (name) => `/travellers/${encodeURIComponent(name)}`;
 export const tripPath = (id) => `/trips/${encodeURIComponent(id)}`;

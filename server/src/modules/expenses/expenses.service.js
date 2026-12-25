@@ -1,9 +1,9 @@
-// Budgets and expenses of one trip. Every call starts by finding the trip as the
-// signed-in user's own, like the rest of trip management.
+// Budgets and expenses of one trip. Every call starts by finding the trip for the
+// signed-in user with the role it needs, like the rest of trip management.
 const Expense = require("./expense.model");
 const Receipt = require("./receipt.model");
 const ItineraryDay = require("../itinerary/itineraryDay.model");
-const trips = require("../trips/trips.service");
+const { findFor } = require("../trips/access");
 const currency = require("../../services/currency");
 const { sniff } = require("../../services/storage");
 const ExpressError = require("../../utils/ExpressError");
@@ -61,6 +61,7 @@ async function view(trip) {
     const people = (trip.people || []).map((p) => ({ id: String(p._id), name: p.name }));
     return {
         trip: { id: String(trip._id), title: trip.title, destination: trip.place || "", startDate, endDate, travellers: trip.travellers, currency: code },
+        role: trip.$locals.role,
         ratesUpdatedAt: currency.state.updatedAt,
         budget: { total: budget, overall, allocated, categories },
         spent,
@@ -77,12 +78,12 @@ async function view(trip) {
     };
 }
 
-const find = async (tripId, userId) => view(await trips.findOwn(tripId, userId));
+const find = async (tripId, userId) => view(await findFor(tripId, userId, "viewer"));
 
 const blank = (v) => (v === "" || v === null ? undefined : v);
 
 async function setBudget(tripId, userId, { total, categories }) {
-    const trip = await trips.findOwn(tripId, userId);
+    const trip = await findFor(tripId, userId, "editor");
     trip.budget.amount = blank(total);
     trip.categoryBudgets = Object.fromEntries(CATEGORIES.map((c) => [c, blank(categories[c])]));
     await trip.save();
@@ -91,7 +92,7 @@ async function setBudget(tripId, userId, { total, categories }) {
 
 // The list of people is sent whole. Someone who appears in an expense cannot be removed.
 async function setPeople(tripId, userId, { people }) {
-    const trip = await trips.findOwn(tripId, userId);
+    const trip = await findFor(tripId, userId, "editor");
     const names = people.map((p) => p.name.toLowerCase());
     if (new Set(names).size !== names.length) throw new ExpressError(400, "Give everyone a different name.");
     const known = new Set((trip.people || []).map((p) => String(p._id)));
@@ -100,7 +101,8 @@ async function setPeople(tripId, userId, { people }) {
     if (removed.length && (await Expense.exists({ trip: trip._id, $or: [{ paidBy: { $in: removed } }, { splitBetween: { $in: removed } }] }))) {
         throw new ExpressError(409, "Someone you removed still appears in an expense. Change those expenses first.");
     }
-    trip.people = people.map((p) => (kept.has(p.id) ? { _id: p.id, name: p.name } : { name: p.name }));
+    const linked = new Map((trip.people || []).map((p) => [String(p._id), p.user]));
+    trip.people = people.map((p) => (kept.has(p.id) ? { _id: p.id, name: p.name, user: linked.get(p.id) } : { name: p.name }));
     await trip.save();
     return view(trip);
 }
@@ -141,7 +143,7 @@ async function findExpense(tripId, expenseId) {
 }
 
 async function add(tripId, userId, data) {
-    const trip = await trips.findOwn(tripId, userId);
+    const trip = await findFor(tripId, userId, "editor");
     if ((await Expense.countDocuments({ trip: trip._id })) >= MAX_EXPENSES) throw new ExpressError(409, `A trip can hold up to ${MAX_EXPENSES} expenses.`);
     const expense = new Expense({ trip: trip._id });
     await apply(expense, trip, { currency: codeOf(trip), ...data });
@@ -150,7 +152,7 @@ async function add(tripId, userId, data) {
 }
 
 async function update(tripId, userId, expenseId, data) {
-    const trip = await trips.findOwn(tripId, userId);
+    const trip = await findFor(tripId, userId, "editor");
     const expense = await findExpense(trip._id, expenseId);
     await apply(expense, trip, data);
     await expense.save();
@@ -158,7 +160,7 @@ async function update(tripId, userId, expenseId, data) {
 }
 
 async function remove(tripId, userId, expenseId) {
-    const trip = await trips.findOwn(tripId, userId);
+    const trip = await findFor(tripId, userId, "editor");
     const expense = await findExpense(trip._id, expenseId);
     await Receipt.deleteOne({ expense: expense._id });
     await expense.deleteOne();
@@ -171,7 +173,7 @@ async function remove(tripId, userId, expenseId) {
 const typeOf = (buffer) => (buffer.subarray(0, 5).toString("ascii") === "%PDF-" ? "application/pdf" : sniff(buffer));
 
 async function attach(tripId, userId, expenseId, file) {
-    const trip = await trips.findOwn(tripId, userId);
+    const trip = await findFor(tripId, userId, "editor");
     const expense = await findExpense(trip._id, expenseId);
     if (!file) throw new ExpressError(400, "Choose a receipt to attach.");
     const type = typeOf(file.buffer);
@@ -185,14 +187,14 @@ async function attach(tripId, userId, expenseId, file) {
 }
 
 async function receipt(tripId, userId, expenseId) {
-    const trip = await trips.findOwn(tripId, userId);
+    const trip = await findFor(tripId, userId, "viewer");
     const found = await Receipt.findOne({ expense: expenseId, trip: trip._id });
     if (!found) throw new ExpressError(404, "That expense has no receipt.");
     return found;
 }
 
 async function detach(tripId, userId, expenseId) {
-    const trip = await trips.findOwn(tripId, userId);
+    const trip = await findFor(tripId, userId, "editor");
     const expense = await findExpense(trip._id, expenseId);
     await Receipt.deleteOne({ expense: expense._id });
     expense.receipt = undefined;
@@ -203,7 +205,7 @@ async function detach(tripId, userId, expenseId) {
 // ---- report and advice ---------------------------------------------------------------------------
 
 async function report(tripId, userId) {
-    const trip = await trips.findOwn(tripId, userId);
+    const trip = await findFor(tripId, userId, "viewer");
     const data = await view(trip);
     const name = new Map(data.people.map((p) => [p.id, p.name]));
     const code = data.trip.currency;
@@ -219,7 +221,7 @@ async function report(tripId, userId) {
 }
 
 async function recommend(tripId, userId) {
-    const trip = await trips.findOwn(tripId, userId);
+    const trip = await findFor(tripId, userId, "viewer");
     const expenses = await load(trip);
     return advice.recommend(userId, { trip, spent: totals(expenses, CATEGORIES) });
 }

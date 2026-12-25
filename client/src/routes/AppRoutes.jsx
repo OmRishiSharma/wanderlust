@@ -24,6 +24,9 @@ const TripPage = lazy(() => import("../pages/TripPage.jsx"));
 const AssistantPage = lazy(() => import("../pages/AssistantPage.jsx"));
 const DestinationPage = lazy(() => import("../pages/DestinationPage.jsx"));
 const BudgetPage = lazy(() => import("../pages/BudgetPage.jsx"));
+const CommunityPage = lazy(() => import("../pages/CommunityPage.jsx"));
+const PostPage = lazy(() => import("../pages/PostPage.jsx"));
+const TravellerPage = lazy(() => import("../pages/TravellerPage.jsx"));
 const ToolsPage = lazy(() => import("../pages/ToolsPage.jsx"));
 
 export default function AppRoutes() {
@@ -33,6 +36,9 @@ export default function AppRoutes() {
                 <Route path={PATHS.home} element={<HomePage />} />
                 <Route path={PATHS.explore} element={<ExplorePage />} />
                 <Route path={PATHS.tools} element={<ToolsPage />} />
+                <Route path={PATHS.community} element={<CommunityPage />} />
+                <Route path={PATHS.post} element={<PostPage />} />
+                <Route path={PATHS.traveller} element={<TravellerPage />} />
                 <Route path={PATHS.destination} element={<DestinationPage />} />
                 <Route path={PATHS.login} element={<LoginPage />} />
                 <Route path={PATHS.register} element={<RegisterPage />} />

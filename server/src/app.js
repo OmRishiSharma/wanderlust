@@ -116,7 +116,7 @@ app.use(express.urlencoded({ extended: true, limit: "100kb", parameterLimit: 100
 app.use(methodOverride("_method"));
 app.use(sanitize);
 
-app.use(
+const sessions =
     session({
         name: "wanderlust.sid",
         secret: config.sessionSecrets,
@@ -136,8 +136,9 @@ app.use(
             secure: config.isProd && !config.localHttp,
             maxAge: 7 * 24 * 60 * 60 * 1000,
         },
-    })
-);
+    });
+app.use(sessions);
+app.set("sessions", sessions); // the live-update connection uses the same sign-in
 app.use(flash());
 
 require("./modules/auth/passport"); // registers the username-or-email strategy

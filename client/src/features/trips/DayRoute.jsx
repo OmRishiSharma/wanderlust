@@ -6,7 +6,7 @@ import RouteSummary from "../maps/RouteSummary.jsx";
 import { MODES, travelTime } from "../maps/routeUtils.js";
 
 // The route through one day, and a quicker order when there is one.
-export default function DayRoute({ tripId, day, onLine, onApplied }) {
+export default function DayRoute({ tripId, day, onLine, onApplied, canEdit = true }) {
     const [mode, setMode] = useState("car");
     const [state, setState] = useState({ busy: false, route: null, error: "" });
 
@@ -70,9 +70,11 @@ export default function DayRoute({ tripId, day, onLine, onApplied }) {
                                 <strong>Suggested visit order</strong> saves about {travelTime(route.suggestion.savedMin)}: {route.suggestion.titles.join(" → ")}
                             </p>
                             <p className="muted small">It only looks at travel time. Start times and opening hours are not changed or checked.</p>
-                            <Button variant="ghost" onClick={apply}>
-                                Use this order
-                            </Button>
+                            {canEdit && (
+                                <Button variant="ghost" onClick={apply}>
+                                    Use this order
+                                </Button>
+                            )}
                         </div>
                     )}
                 </>

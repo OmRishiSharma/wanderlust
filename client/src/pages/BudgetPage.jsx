@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link, useParams } from "react-router";
 import Button from "../components/ui/Button.jsx";
 import Icon from "../components/ui/Icon.jsx";
@@ -13,6 +13,7 @@ import { CATEGORIES, exact, METHODS } from "../features/budget/budgetUtils.js";
 import ExpenseForm from "../features/budget/ExpenseForm.jsx";
 import Splitting from "../features/budget/Splitting.jsx";
 import { useFetch } from "../hooks/useFetch.js";
+import { useTripLive } from "../hooks/useTripLive.js";
 import { api } from "../services/apiClient.js";
 import { date, money } from "../utils/format.js";
 
@@ -65,6 +66,16 @@ function Budget({ initial }) {
         }
     }
 
+    const canEdit = data.role !== "viewer";
+    const refresh = useCallback(async () => {
+        try {
+            setData(await api.get(`/trips/${initial.trip.id}/budget`));
+        } catch {
+            // removed from the trip or offline: the next action will say so
+        }
+    }, [initial.trip.id]);
+    useTripLive(trip.id, people.length > 1, refresh);
+
     const over = data.remaining !== null && data.remaining < 0;
     const stats = [
         ["Total budget", budget.total === null ? "Not set" : money(budget.total, trip.currency)],
@@ -81,9 +92,11 @@ function Budget({ initial }) {
                 </p>
                 <h1>Budget and expenses</h1>
                 <div className="actions no-print">
-                    <Button onClick={() => setDialog({ kind: "expense" })}>
-                        <Icon name="plus" /> Add expense
-                    </Button>
+                    {canEdit && (
+                        <Button onClick={() => setDialog({ kind: "expense" })}>
+                            <Icon name="plus" /> Add expense
+                        </Button>
+                    )}
                     <a className="btn btn-ghost" href={`/api/v1${base}.csv`} download>
                         Download CSV
                     </a>
@@ -158,7 +171,7 @@ function Budget({ initial }) {
                                 <strong>{exact(e.value, trip.currency)}</strong>
                                 {e.currency !== trip.currency && <span className="muted small">{exact(e.amount, e.currency)}</span>}
                             </p>
-                            <div className="activity-actions no-print">
+                            <div className="activity-actions no-print" hidden={!canEdit}>
                                 <button type="button" className="icon-btn" aria-label={`Edit ${e.title}`} onClick={() => setDialog({ kind: "expense", expense: e })}>
                                     <Icon name="edit" />
                                 </button>
@@ -171,9 +184,9 @@ function Budget({ initial }) {
                 </ul>
             </section>
 
-            <Splitting data={data} onSaved={setData} />
+            <Splitting data={data} onSaved={setData} canEdit={canEdit} />
             {/* rebuilt when the saved budget changes, so the fields show what is stored */}
-            <BudgetPlan key={JSON.stringify(budget)} data={data} onSaved={saved} />
+            {canEdit && <BudgetPlan key={JSON.stringify(budget)} data={data} onSaved={saved} />}
 
             <Modal open={dialog?.kind === "expense"} title={dialog?.expense ? "Edit expense" : "Add expense"} onClose={close}>
                 {dialog?.kind === "expense" && <ExpenseForm data={data} expense={dialog.expense} onSaved={saved} />}

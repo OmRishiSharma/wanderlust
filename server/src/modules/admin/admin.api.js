@@ -28,6 +28,14 @@ router.delete("/stays/:id", wrapAsync(async (req, res) => (await admin.deleteSta
 router.get("/reviews", wrapAsync(async (req, res) => res.json(await admin.listReviews(req.query))));
 router.delete("/reviews/:id", wrapAsync(async (req, res) => (await admin.deleteReview(req.params.id), done(res))));
 
+const reports = require("../community/reports.service");
+router.get("/reports", wrapAsync(async (req, res) => res.json(await reports.open())));
+router.post("/reports/:id", wrapAsync(async (req, res) => {
+    const action = req.body?.action === "remove" ? "remove" : "dismiss";
+    await reports.resolve(req.params.id, { action });
+    done(res);
+}));
+
 router.get("/place-reviews", wrapAsync(async (req, res) => res.json(await admin.listPlaceReviews(req.query))));
 router.delete("/place-reviews/:id", wrapAsync(async (req, res) => (await admin.deletePlaceReview(req.params.id), done(res))));
 

@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => {
             port: 5173,
             // Everything outside /app (the API and the server-rendered pages) goes to Express,
             // so the browser sees one origin and session cookies just work.
-            proxy: { "^/(?!app(/|$)).*": { target: server } },
+            proxy: { "^/(?!app(/|$)).*": { target: server, ws: true } }, // ws: live trip updates
         },
         test: { environment: "jsdom", include: ["tests/**/*.test.{js,jsx}"] },
     };

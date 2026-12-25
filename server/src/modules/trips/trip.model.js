@@ -30,7 +30,7 @@ const tripSchema = new Schema(
         // planned amounts per expense category, in the budget's currency
         categoryBudgets: Object.fromEntries(["transport", "stay", "food", "activity", "shopping", "other"].map((c) => [c, { type: Number, min: 0 }])),
         // who shares costs on this trip; names only, no accounts needed
-        people: [{ name: { type: String, required: true, trim: true, maxlength: 40 } }],
+        people: [{ name: { type: String, required: true, trim: true, maxlength: 40 }, user: { type: Schema.Types.ObjectId, ref: "User" } }],
         status: { type: String, enum: STATUSES, default: "planning" },
         visibility: { type: String, enum: VISIBILITY, default: "private" },
         collaborators: [

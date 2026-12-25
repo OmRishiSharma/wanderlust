@@ -11,6 +11,7 @@ import { PATHS } from "../constants/paths.js";
 import DestinationCard from "../features/destinations/DestinationCard.jsx";
 import Expenses from "../features/destinations/Expenses.jsx";
 import Reviews from "../features/destinations/Reviews.jsx";
+import SightRating from "../features/destinations/SightRating.jsx";
 import SaveButton from "../features/destinations/SaveButton.jsx";
 import Converter from "../features/currency/Converter.jsx";
 import MapView from "../features/maps/MapView.jsx";
@@ -60,7 +61,7 @@ function Destination({ data: { destination: d, stays, reviews, reviewed, similar
                 <img src={sized(d.image, 1600)} alt="" fetchPriority="high" />
                 <div className="container">
                     <p className="hero-kicker">
-                        {[d.city !== d.name && d.city, d.country, d.region].filter(Boolean).join(" · ")}
+                        {[...new Set([d.city !== d.name && d.city, d.country, d.region])].filter(Boolean).join(" · ")}
                     </p>
                     <h1 id="destination-name">{d.name}</h1>
                 </div>
@@ -146,6 +147,7 @@ function Destination({ data: { destination: d, stays, reviews, reviewed, similar
                                 <li key={a.name}>
                                     <h3>{a.name}</h3>
                                     <p className="muted">{a.note}</p>
+                                    <SightRating slug={d.slug} sight={a} />
                                 </li>
                             ))}
                         </ol>

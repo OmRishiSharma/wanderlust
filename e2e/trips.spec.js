@@ -75,7 +75,7 @@ test("plan a four day trip, rearrange it, share it and print it", async ({ page,
     await dialog(page).getByLabel("Start time").fill("09:00");
     await dialog(page).getByLabel("Duration (minutes)").fill("120");
     await dialog(page).getByLabel("Cost for the group").fill("500");
-    await dialog(page).getByLabel("Notes (only you see these)").fill("Carry cash for the entry");
+    await dialog(page).getByLabel("Notes (not shown on the public link)").fill("Carry cash for the entry");
     await dialog(page).getByRole("button", { name: "Add to day" }).click();
     await expect(dialog(page)).toBeHidden();
     await expect(page.locator(".leaflet-marker-icon.map-pin")).toHaveCount(1);

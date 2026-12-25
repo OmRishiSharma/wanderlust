@@ -8,7 +8,7 @@ A full-stack stay-booking app in the spirit of Airbnb. Guests search, filter, sa
 |---|---|
 | Lighthouse Performance / Accessibility / Best Practices / SEO | **93-99 / 100 / 100 / 100** |
 | axe WCAG 2.2 AA violations (public + logged-in pages, light + dark) | **0** |
-| Automated tests | **156 server + 8 client + 46 browser**, all green |
+| Automated tests | **166 server + 8 client + 49 browser**, all green |
 
 ## Screenshots
 
@@ -24,6 +24,8 @@ _Add screenshots to `docs/` and link them here._
 - **Maps and travel tools:** routes with travel times and a suggested visit order, nearby sights, a location picker, weather forecasts and a currency converter. No keys needed; see `.env.example` for the services' usage limits.
 - **Budget and expenses:** category budgets, expenses with private receipts, warnings, equal splitting, AI budget suggestions, CSV and PDF reports.
 - **Trip planner:** day-by-day itineraries with drag-and-drop, costs against a budget, a map, duplicate, read-only share links and PDF export through the print dialog. It does not depend on AI.
+- **Community:** travel posts and blogs with photos, likes, comments, following and public profiles; destination reviews with photos, sight ratings, and reporting with admin moderation.
+- **Plan together:** invite people to a trip as editor or viewer, suggest places, vote on activities and split expenses, with changes appearing live.
 - **Accounts:** sign up, log in with username *or* email, "Continue with Google" (Firebase), email verification, password reset by emailed one-time link, profile with avatar. Roles: `user`, `admin`. After login you land back where you were (`?next=`, open-redirect safe).
 - **Search, filter, sort, paginate:** multi-word and partial-word search, typo-tolerant "did you mean", category chips, price range, **dates + guests (hides stays that are booked)**, four sort orders, 12 per page. Every URL is canonical: bad input is 301-redirected to the normalised URL.
 - **Listings:** 1-10 photos with a gallery (grid / swipe carousel / fullscreen lightbox with keyboard navigation), amenities, per-listing currency, host card, owner-only edit/delete.
@@ -88,8 +90,8 @@ npm run dev               # pages on http://localhost:8080, React on http://loca
 | `npm run dev` / `npm start` | Server and client with reload / production server |
 | `npm run build:client` | Build the React app into `client/dist` |
 | `npm run lint` | ESLint for server, client and tests |
-| `npm test` | 156 server and 8 client tests (needs a local MongoDB; creates and drops `wanderlust_test_*` databases) |
-| `npm run test:e2e` | 46 Playwright tests (build the client first): axe, responsive (320-1440 px), console errors, user flows. Needs `npx playwright install chromium` once |
+| `npm test` | 166 server and 8 client tests (needs a local MongoDB; creates and drops `wanderlust_test_*` databases) |
+| `npm run test:e2e` | 49 Playwright tests (build the client first): axe, responsive (320-1440 px), console errors, user flows. Needs `npx playwright install chromium` once |
 | `npm run seed` / `seed:fast` | Reset and load demo data |
 | `npm run migrate:images` | One-off: copy each legacy single `image` into the new `images[]` gallery (idempotent) |
 | `npm run migrate:slots` | One-off: create night slots for bookings made before atomic booking existed |
@@ -109,7 +111,7 @@ Overlap is prevented **atomically by the database**: each booking claims one `Bo
 
 ## Deployment
 
-**Vercel** (current): set `MONGO_URL`, **`SESSION_SECRET`**, `BASE_URL`, and (for uploads) `CLOUDINARY_*`; allow Vercel's IPs in Atlas *Network Access*. `vercel.json` rewrites everything to `api/index.js` and sets long cache headers for hashed assets.
+**Vercel** (current; serves the server-rendered pages, not the React app yet, and cannot hold the live connections used by shared trips): set `MONGO_URL`, **`SESSION_SECRET`**, `BASE_URL`, and (for uploads) `CLOUDINARY_*`; allow Vercel's IPs in Atlas *Network Access*. `vercel.json` rewrites everything to `api/index.js` and sets long cache headers for hashed assets.
 **Docker:** `docker build -t wanderlust . && docker run -p 8080:8080 --env-file .env wanderlust`
 **Render:** use `render.yaml`.
 

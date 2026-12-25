@@ -6,6 +6,7 @@ const AiUsage = require("./aiUsage.model");
 const Destination = require("../destinations/destination.model");
 const User = require("../users/user.model");
 const trips = require("../trips/trips.service");
+const { findFor } = require("../trips/access");
 const currency = require("../../services/currency");
 const config = require("../../config");
 const ExpressError = require("../../utils/ExpressError");
@@ -126,7 +127,7 @@ async function send(conversationId, userId, { text, tripId }) {
     if (conversation.messages.length >= MAX_MESSAGES) throw new ExpressError(409, "This conversation is full. Start a new one.");
     // The trip is looked up as this user's own; the model never chooses which record is read.
     const chosen = tripId === undefined ? conversation.trip : tripId || undefined;
-    const trip = chosen ? await trips.view(await trips.findOwn(chosen, userId)) : null;
+    const trip = chosen ? await trips.view(await findFor(chosen, userId, "viewer")) : null;
 
     const [user, destinations] = await Promise.all([User.findById(userId).lean(), Destination.find().sort({ rank: 1, name: 1 }).lean(), currency.ensureRates()]);
     const preferences = user.preferences || {};
@@ -196,7 +197,7 @@ async function savePlan(conversationId, messageId, userId, { startDate, travelle
 async function applyChanges(conversationId, messageId, userId) {
     const { conversation, message } = await proposal(conversationId, messageId, userId, "changes");
     const { tripId, changes, base, currency: code } = message.data;
-    const trip = await trips.view(await trips.findOwn(tripId, userId));
+    const trip = await trips.view(await findFor(tripId, userId, "editor"));
     if (trips.fingerprint(trip.days, changes.days.map((d) => d.number)) !== base) {
         throw new ExpressError(409, "Those days have changed since this suggestion. Ask again to work from the current plan.");
     }

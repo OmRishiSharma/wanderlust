@@ -1,9 +1,10 @@
 import Icon from "../../components/ui/Icon.jsx";
+import VoteButton from "../collab/VoteButton.jsx";
 import { money } from "../../utils/format.js";
 import { clashes, dayLabel, duration, TYPES } from "./tripUtils.js";
 
 // One day, in order. `actions` (absent on shared views) adds editing and drag-and-drop.
-export default function Timeline({ day, total, currency, actions }) {
+export default function Timeline({ day, total, currency, actions, votes, onVote }) {
     const clash = clashes(day.activities);
     const headingId = `day-${day.number}`;
 
@@ -54,6 +55,11 @@ export default function Timeline({ day, total, currency, actions }) {
                             </p>
                             {a.notes && <p className="small notes">{a.notes}</p>}
                             {clash[a.id] && <p className="small warn">Overlaps with {clash[a.id]}</p>}
+                            {onVote && (
+                                <p className="no-print">
+                                    <VoteButton label={a.title} {...votes[a.id]} onToggle={(on) => onVote(a.id, on)} />
+                                </p>
+                            )}
                         </div>
                         {actions && (
                             <div className="activity-actions no-print">

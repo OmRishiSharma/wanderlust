@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import Button from "../components/ui/Button.jsx";
 import LoadError from "../components/ui/LoadError.jsx";
@@ -9,6 +9,8 @@ import TextField from "../components/ui/TextField.jsx";
 import { useToast } from "../components/ui/toastContext.js";
 import { budgetPath, PATHS, tripPath } from "../constants/paths.js";
 import Converter from "../features/currency/Converter.jsx";
+import CollabPanel from "../features/collab/CollabPanel.jsx";
+import { useTripLive } from "../hooks/useTripLive.js";
 import MapView from "../features/maps/MapView.jsx";
 import NearbySights from "../features/maps/NearbySights.jsx";
 import DayRoute from "../features/trips/DayRoute.jsx";
@@ -69,6 +71,41 @@ function Planner({ initial }) {
             document.title = before;
         };
     }, [trip.title]);
+
+    // who is on the trip, their suggestions and votes; refreshed with every change
+    const collab = useFetch(`/trips/${trip.id}/members`);
+    const [people, setPeople] = useState(null);
+    const [seenPeople, setSeenPeople] = useState(null);
+    if (collab.data !== seenPeople) {
+        setSeenPeople(collab.data);
+        if (collab.data) setPeople(collab.data);
+    }
+    const role = people?.role || trip.role;
+    const canEdit = role !== "viewer";
+    const isOwner = role === "owner";
+    const together = (people?.members.length || 0) > 1;
+
+    const { reload: reloadPeople } = collab;
+    const refresh = useCallback(async () => {
+        try {
+            setTrip((await api.get(`/trips/${initial.id}`)).trip);
+            reloadPeople();
+        } catch (err) {
+            if (err.status === 404) {
+                notify("You are no longer on this trip.");
+                navigate(PATHS.trips);
+            }
+        }
+    }, [initial.id, reloadPeople, notify, navigate]);
+    useTripLive(trip.id, together || people?.invitations.length > 0, refresh);
+
+    async function vote(target, on) {
+        try {
+            setPeople(await api.put(`/trips/${trip.id}/votes/${target}`, { on }));
+        } catch (err) {
+            notify(err.message);
+        }
+    }
 
     async function run(request) {
         try {
@@ -147,9 +184,11 @@ function Planner({ initial }) {
                 </p>
                 {trip.description && <p className="lead">{trip.description}</p>}
                 <div className="actions no-print">
-                    <Button variant="ghost" onClick={() => setDialog({ kind: "trip" })}>
-                        Edit trip
-                    </Button>
+                    {isOwner && (
+                        <Button variant="ghost" onClick={() => setDialog({ kind: "trip" })}>
+                            Edit trip
+                        </Button>
+                    )}
                     <Link className="btn btn-primary" to={`${PATHS.assistant}?trip=${trip.id}`}>
                         Ask WanderAI
                     </Link>
@@ -159,15 +198,19 @@ function Planner({ initial }) {
                     <Button variant="ghost" onClick={duplicate}>
                         Duplicate
                     </Button>
-                    <Button variant="ghost" onClick={share}>
-                        Share
-                    </Button>
+                    {isOwner && (
+                        <Button variant="ghost" onClick={share}>
+                            Share
+                        </Button>
+                    )}
                     <Button variant="ghost" onClick={() => window.print()} title="Choose “Save as PDF” in the print window">
                         Export PDF
                     </Button>
-                    <Button variant="ghost" onClick={() => setDialog({ kind: "delete" })}>
-                        Delete trip
-                    </Button>
+                    {isOwner && (
+                        <Button variant="ghost" onClick={() => setDialog({ kind: "delete" })}>
+                            Delete trip
+                        </Button>
+                    )}
                     {trip.guide && (
                         <Link className="btn btn-ghost" to={`/destinations/${trip.guide.slug}`}>
                             {trip.guide.name} guide
@@ -178,9 +221,13 @@ function Planner({ initial }) {
 
             <CostSummary cost={trip.cost} travellers={trip.travellers} />
 
-            <p className="muted small no-print">Drag activities to reorder them or move them between days, or use the arrow buttons.</p>
+            {canEdit ? (
+                <p className="muted small no-print">Drag activities to reorder them or move them between days, or use the arrow buttons.</p>
+            ) : (
+                <p className="role-note no-print">You can view this trip, suggest places and vote. Ask the owner if you need to change it.</p>
+            )}
             {trip.days.map((day, i) => (
-                <Timeline key={day.id} day={day} total={trip.cost.perDay[i]} currency={trip.cost.currency} actions={actions} />
+                <Timeline key={day.id} day={day} total={trip.cost.perDay[i]} currency={trip.cost.currency} actions={canEdit ? actions : undefined} votes={people?.votes} onVote={together ? vote : undefined} />
             ))}
 
             {centres.length > 0 && (
@@ -203,6 +250,7 @@ function Planner({ initial }) {
                                 key={shownDay.activities.map((a) => `${a.id}:${a.coordinates}`).join()}
                                 tripId={trip.id}
                                 day={shownDay}
+                                canEdit={canEdit}
                                 onLine={setLine}
                                 onApplied={(next) => {
                                     setTrip(next);
@@ -216,6 +264,7 @@ function Planner({ initial }) {
                     </section>
                     <section className="panel no-print" aria-labelledby="nearby-title">
                         <h2 id="nearby-title">Nearby sights</h2>
+                        {canEdit && (
                         <SelectField label="Add sights to" value={addTo} onChange={(e) => setAddTo(Number(e.target.value))}>
                             {trip.days.map((d) => (
                                 <option key={d.id} value={d.number}>
@@ -223,7 +272,8 @@ function Planner({ initial }) {
                                 </option>
                             ))}
                         </SelectField>
-                        <NearbySights centres={centres} onFound={setFound} onAdd={addSight} addLabel="Add" />
+                        )}
+                        <NearbySights centres={centres} onFound={setFound} onAdd={canEdit ? addSight : undefined} addLabel="Add" />
                     </section>
                     <section className="panel no-print" aria-labelledby="weather-title">
                         <h2 id="weather-title">Weather for your dates</h2>
@@ -239,6 +289,17 @@ function Planner({ initial }) {
                     <h2 id="convert-title">Cost in another currency</h2>
                     <Converter key={trip.cost.total} amount={trip.cost.total} from={trip.cost.currency} to={trip.cost.currency === "USD" ? "EUR" : "USD"} amountLabel="Planned cost" />
                 </section>
+            )}
+
+            {people && (
+                <CollabPanel
+                    tripId={trip.id}
+                    data={people}
+                    onData={setPeople}
+                    onVote={vote}
+                    onLeft={() => (notify("You left the trip"), navigate(PATHS.trips))}
+                    onError={notify}
+                />
             )}
 
             <Modal open={dialog?.kind === "activity"} title={dialog?.activity ? "Edit activity" : `Add to day ${dialog?.day?.number}`} onClose={close}>

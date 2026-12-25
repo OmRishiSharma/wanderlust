@@ -7,7 +7,7 @@ import { api } from "../../services/apiClient.js";
 import { exact } from "./budgetUtils.js";
 
 // Who shares the costs, what each has paid and who should pay whom.
-export default function Splitting({ data, onSaved }) {
+export default function Splitting({ data, onSaved, canEdit }) {
     const { trip, people, split } = data;
     const [name, setName] = useState("");
     const nameOf = (id) => people.find((p) => p.id === id)?.name;
@@ -21,9 +21,9 @@ export default function Splitting({ data, onSaved }) {
     return (
         <section className="panel" aria-labelledby="split-title">
             <h2 id="split-title">Split with others</h2>
-            <p className="muted small no-print">Add everyone who shares costs, including yourself. Only names are needed.</p>
+            <p className="muted small no-print" hidden={!canEdit}>Add everyone who shares costs, including yourself. Only names are needed.</p>
             {people.length > 0 && (
-                <ul className="chips no-print" aria-label="People">
+                <ul className="chips no-print" aria-label="People" hidden={!canEdit}>
                     {people.map((p) => (
                         <li key={p.id}>
                             <button
@@ -41,7 +41,7 @@ export default function Splitting({ data, onSaved }) {
                     ))}
                 </ul>
             )}
-            <form className="inline-controls no-print" onSubmit={submit}>
+            <form className="inline-controls no-print" onSubmit={submit} hidden={!canEdit}>
                 <TextField label="Name" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required />
                 <Button type="submit" variant="ghost" busy={busy}>
                     Add person

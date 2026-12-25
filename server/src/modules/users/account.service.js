@@ -15,6 +15,9 @@ const DestinationReview = require("../destinations/destinationReview.model");
 const { removeReview } = require("../reviews/reviews.service");
 const { startOfTodayUTC } = require("../bookings/booking.rules");
 const { saveImage, removeImage, uploadsEnabled } = require("../../services/storage");
+const community = require("../community/community.service");
+const members = require("../trips/members.service");
+const AttractionRating = require("../destinations/attractionRating.model");
 const { sendMail } = require("../../services/mailer");
 const ExpressError = require("../../utils/ExpressError");
 
@@ -139,7 +142,9 @@ async function deleteAccount(user) {
         await removeReview(review.listing, review._id); // keeps each stay's rating right
     }
     const reviewed = await DestinationReview.distinct("destination", { author: user._id });
+    const reviewPhotos = (await DestinationReview.find({ author: user._id }).select("images").lean()).flatMap((r) => r.images || []);
     await DestinationReview.deleteMany({ author: user._id });
+    await Promise.all(reviewPhotos.map(removeImage));
     await Promise.all(reviewed.map((id) => DestinationReview.refresh(id)));
     const bookings = await Booking.distinct("_id", { guest: user._id });
     await Promise.all([
@@ -147,6 +152,10 @@ async function deleteAccount(user) {
         Booking.deleteMany({ _id: { $in: bookings } }),
         Trip.distinct("_id", { owner: user._id }).then(trips.removeAll),
         removeConversations(user._id),
+        community.removeForUser(user._id),
+        members.removeForUser(user._id),
+        AttractionRating.deleteMany({ author: user._id }),
+        Trip.updateMany({ "people.user": user._id }, { $unset: { "people.$[p].user": 1 } }, { arrayFilters: [{ "p.user": user._id }] }),
         Trip.updateMany({ "collaborators.user": user._id }, { $pull: { collaborators: { user: user._id } } }),
     ]);
     await User.deleteOne({ _id: user._id });
