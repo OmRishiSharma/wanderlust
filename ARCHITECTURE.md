@@ -57,7 +57,8 @@ docs/                   audit and contributor guide
 | account, admin | Service, JSON API | account acts only on the signed-in user; admin routes require the role |
 | trips | Live | JSON API, service, validation; owns trips and their itinerary days |
 | itinerary | Model | itinerary days, written only through the trips service |
-| expenses, community | Model only | routes and services arrive with their phases |
+| expenses | Live | budgets, expenses, receipts, splitting, CSV report, suggestions |
+| community | Model only | routes and services arrive with its phase |
 | ai | Live | conversations, Gemini client, reply schema, versioned prompts, limits and usage, basic mode |
 
 A module uses these file names, adding only what it needs:
@@ -76,6 +77,10 @@ A module uses these file names, adding only what it needs:
 
 browser → `/api/v1/tools` (rate limit, Joi) → `modules/tools` → `services/external.js` (timeout, cache, one request a second where asked) → FOSSGIS, Open-Meteo, Wikipedia, Nominatim. Exchange rates stay in `services/currency.js`. Only map images are fetched by the browser. The cache is in memory, so each server instance has its own.
 
+## Budget and expenses
+
+`modules/expenses`: every call first loads the trip as the signed-in user's own. Sums, warnings and splitting are pure functions in `summary.js`. Category budgets and the people who share costs sit on the Trip. Receipt files are documents in MongoDB (`Receipt`), not public uploads.
+
 ## WanderAI
 
 browser → `/api/v1/ai` (session, CSRF, rate limit, Joi) → context (preferences, catalogue, the chosen trip without notes) → Gemini → schema validation → stored proposal → **Save / Apply by the traveller** → trips service.
@@ -93,10 +98,11 @@ The model has no database access and no tools. It cannot choose which record is 
 | Destination | unique slug, map point, tags, best months, average daily cost |
 | Trip | owner, destinations, dates, budget, visibility, collaborators (viewer or editor) |
 | ItineraryDay | one per (trip, date), with ordered activities |
-| Expense | trip, payer, amount and currency, category, split |
+| Expense | trip, amount, currency and value in trip currency, category, method, payer and split (names on the trip) |
+| Receipt | one private file per expense |
 | Post | blog or shared itinerary, draft or published |
 
-Trip and ItineraryDay are in use. Expense and Post are first drafts. Expect changes when their features are built.
+Trip, ItineraryDay and Expense are in use. Post is a first draft. Expect changes when their features are built.
 
 ## JSON API (`/api/v1`)
 
@@ -110,6 +116,7 @@ Trip and ItineraryDay are in use. Expense and Post are first drafts. Expect chan
 | `GET /ai/status`, `GET /admin/ai-usage` | remaining requests; usage by day |
 | `/tools/{weather,route,nearby,rates,currencies}`, `/tools/places` | travel information; place search needs a session |
 | `GET /trips/:id/days/:dayId/route`, `PUT .../order` | a day's route and suggested order; apply an order |
+| `/trips/:id/{budget,people,expenses}`, `.../receipt`, `expenses.csv` | budget screen, expenses, receipts, report |
 | `GET /csrf` | token for the `x-csrf-token` header |
 | `GET /auth/me` | current user, or `null` |
 | `POST /auth/register`, `/auth/login`, `/auth/logout` | return `{ user, csrfToken }` |

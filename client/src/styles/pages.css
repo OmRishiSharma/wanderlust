@@ -1152,3 +1152,123 @@ legend {
 .results-bar .chips {
     margin: 0;
 }
+
+/* Budget and expenses -------------------------------------------------------- */
+.bars.daily {
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    padding-top: var(--s-6); /* room for the value above the tallest bar */
+}
+.bars.daily li {
+    flex: 1 0 3.5rem;
+}
+.breakdown th .meter {
+    display: block;
+    max-width: 18rem;
+    height: 6px;
+    margin: var(--s-1) 0 var(--s-2);
+}
+.breakdown th .meter span {
+    display: block;
+}
+.warnings {
+    padding: 0;
+    list-style: none;
+}
+.warnings li {
+    padding: var(--s-2) var(--s-3);
+    border-radius: var(--r-sm);
+    margin-bottom: var(--s-2);
+    background: var(--surface-2);
+}
+.warnings li.over {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+.expense-list {
+    padding: 0;
+    list-style: none;
+}
+.expense-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-2) var(--s-4);
+    padding: var(--s-3) 0;
+    border-top: 1px solid var(--border);
+}
+.expense-list .what {
+    overflow-wrap: anywhere;
+}
+.expense-list h3,
+.expense-list p {
+    margin: 0;
+}
+.expense-list h3 {
+    font-size: var(--fs-md);
+}
+.expense-list .amount {
+    display: grid;
+    justify-items: end;
+    align-content: start;
+}
+.expense-list .activity-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+}
+@media (min-width: 48rem) {
+    .expense-list li {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+    .expense-list .activity-actions {
+        grid-column: 3;
+        align-self: start;
+    }
+}
+fieldset.checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    margin: 0 0 var(--s-4);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+}
+.checks label,
+label.checks {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 1.75rem;
+}
+label.checks {
+    display: flex;
+    margin-bottom: var(--s-4);
+}
+.panel td + td,
+.panel th + th {
+    padding-left: var(--s-3);
+}
+.budget-head .actions {
+    margin-bottom: var(--s-4);
+}
+.panel table thead th + th {
+    text-align: right;
+}
+.table-scroll {
+    overflow-x: auto;
+}
+.table-scroll td,
+.table-scroll th {
+    white-space: nowrap;
+}
+.chip [aria-hidden="true"] {
+    margin-left: var(--s-2);
+}
+.print-only {
+    display: none;
+}
+@media print {
+    .print-only {
+        display: block;
+    }
+}

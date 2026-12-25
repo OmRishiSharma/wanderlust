@@ -4,6 +4,7 @@ const crypto = require("crypto");
 const Trip = require("./trip.model");
 const ItineraryDay = require("../itinerary/itineraryDay.model");
 const Expense = require("../expenses/expense.model");
+const Receipt = require("../expenses/receipt.model");
 const Destination = require("../destinations/destination.model");
 const currency = require("../../services/currency");
 const routing = require("../tools/routing");
@@ -184,6 +185,7 @@ async function removeAll(tripIds) {
     await Promise.all([
         ItineraryDay.deleteMany({ trip: { $in: tripIds } }),
         Expense.deleteMany({ trip: { $in: tripIds } }),
+        Receipt.deleteMany({ trip: { $in: tripIds } }),
         Trip.deleteMany({ _id: { $in: tripIds } }),
     ]);
 }

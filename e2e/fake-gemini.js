@@ -16,6 +16,10 @@ const plan = {
 };
 
 function replyTo(message, context) {
+    if (message.includes('"TOTAL_BUDGET"')) {
+        const item = (category, amount) => ({ category, amount, note: "estimate" });
+        return { items: [item("transport", 3000), item("stay", 9000), item("food", 4000), item("activity", 2000), item("shopping", 1000), item("other", 500)], advice: ["Book the stay early."] };
+    }
     if (/adventure/i.test(message)) {
         return { kind: "changes", reply: "I made day 2 more adventurous.", changes: { days: [{ number: 2, title: "Adventure", activities: [act("Paragliding", "09:00", 3000), act("River rafting", "14:00", 1200)] }] } };
     }

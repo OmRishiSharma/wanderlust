@@ -7,7 +7,7 @@ import SelectField from "../components/ui/SelectField.jsx";
 import Skeleton from "../components/ui/Skeleton.jsx";
 import TextField from "../components/ui/TextField.jsx";
 import { useToast } from "../components/ui/toastContext.js";
-import { PATHS, tripPath } from "../constants/paths.js";
+import { budgetPath, PATHS, tripPath } from "../constants/paths.js";
 import Converter from "../features/currency/Converter.jsx";
 import MapView from "../features/maps/MapView.jsx";
 import NearbySights from "../features/maps/NearbySights.jsx";
@@ -152,6 +152,9 @@ function Planner({ initial }) {
                     </Button>
                     <Link className="btn btn-primary" to={`${PATHS.assistant}?trip=${trip.id}`}>
                         Ask WanderAI
+                    </Link>
+                    <Link className="btn btn-ghost" to={budgetPath(trip.id)}>
+                        Budget & expenses
                     </Link>
                     <Button variant="ghost" onClick={duplicate}>
                         Duplicate

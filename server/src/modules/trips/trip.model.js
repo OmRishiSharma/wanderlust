@@ -27,6 +27,10 @@ const tripSchema = new Schema(
         },
         travellers: { type: Number, default: 1, min: 1, max: 50 },
         budget: money,
+        // planned amounts per expense category, in the budget's currency
+        categoryBudgets: Object.fromEntries(["transport", "stay", "food", "activity", "shopping", "other"].map((c) => [c, { type: Number, min: 0 }])),
+        // who shares costs on this trip; names only, no accounts needed
+        people: [{ name: { type: String, required: true, trim: true, maxlength: 40 } }],
         status: { type: String, enum: STATUSES, default: "planning" },
         visibility: { type: String, enum: VISIBILITY, default: "private" },
         collaborators: [

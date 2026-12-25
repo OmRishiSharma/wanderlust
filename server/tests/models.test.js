@@ -29,8 +29,8 @@ test("itinerary activities need a title and 24-hour times", () => {
     assert.deepEqual(errorsOf(day), ["activities.0.startTime", "activities.0.title"]);
 });
 
-test("expense amount must be positive and its currency supported", () => {
-    const e = new Expense({ trip: id(), paidBy: id(), title: "Taxi", amount: 0, currency: "XXX", spentOn: "2030-05-01" });
+test("expense amount must be positive and its currency a three-letter code", () => {
+    const e = new Expense({ trip: id(), title: "Taxi", amount: 0, currency: "rupees", baseAmount: 0, baseCurrency: "INR", spentOn: "2030-05-01" });
     assert.deepEqual(errorsOf(e), ["amount", "currency"]);
 });
 

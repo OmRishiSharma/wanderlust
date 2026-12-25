@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.0.0 (in progress): Phase 9, budget and expenses
+
+- A budget page for every trip: total budget and six categories (transport, accommodation, food, activities, shopping, miscellaneous).
+- Expenses with category, payment date, method, notes, currency and a receipt (photo or PDF up to 3 MB, 50 MB per account). Receipts are stored privately in the database and only the trip's owner can open them.
+- Overview: spent, remaining, share of budget used, per traveller, by category and by day, with warnings for over or nearly over budget and for spending too fast during the trip.
+- Equal splitting between named people, with who should pay whom.
+- Budget suggestions from WanderAI, or from the destination guide without it. Nothing is saved until you save it.
+- CSV report (protected against spreadsheet formulas) and a print layout for PDF.
+- A foreign amount keeps the exchange rate of the day it was recorded.
+- API under `/api/v1/trips/:id`: `budget`, `budget/recommend`, `people`, `expenses`, `expenses/:id/receipt`, `expenses.csv`.
+
 ## v2.0.0 (in progress): Phase 8, maps and smart tools
 
 - Maps: destinations on a map in Explore, attraction and nearby-place markers, a location picker (search by name or click) for activities, and route lines.
