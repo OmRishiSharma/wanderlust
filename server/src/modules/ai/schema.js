@@ -7,7 +7,9 @@ const { ACTIVITY_TYPES } = require("../itinerary/itineraryDay.model");
 const KINDS = ["answer", "suggestions", "plan", "changes", "packing", "budget", "comparison"];
 
 const s = (description) => ({ type: "string", ...(description && { description }) });
-const list = (items, maxItems) => ({ type: "array", items, maxItems });
+// Gemini rejects nested length limits as too complex (HTTP 400), so they are only hints
+// here; the Joi shapes below enforce the real limits.
+const list = (items, max) => ({ type: "array", items, description: `at most ${max} entries` });
 const obj = (properties, required = Object.keys(properties)) => ({ type: "object", properties, required });
 
 const activity = obj(

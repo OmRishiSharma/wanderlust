@@ -179,3 +179,8 @@ test("conversations are private, limited per day and removable", async (t) => {
     assert.equal((await owner.call("DELETE", `/ai/conversations/${chat.id}`)).status, 200);
     assert.equal((await owner.call("GET", "/ai/conversations")).body.conversations.length, 0);
 });
+
+// the real provider answers HTTP 400 to nested length limits, which a stand-in cannot show
+test("the schema sent to the model carries no length limits", () => {
+    assert.doesNotMatch(JSON.stringify(require("../src/modules/ai/schema").RESPONSE_SCHEMA), /"(maxItems|minItems|maxLength)":/);
+});
