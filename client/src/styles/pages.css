@@ -1416,3 +1416,8 @@ label.checks {
 [hidden] {
     display: none !important;
 }
+
+/* The footer starts below the screen, so it does not jump while a page loads. */
+#main {
+    min-height: calc(100vh - var(--nav-h));
+}

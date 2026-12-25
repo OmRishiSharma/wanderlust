@@ -27,14 +27,14 @@ passport.use(
     })
 );
 
-// The session holds the username and the account's sessionVersion. A password change, reset or
-// suspension raises the version, which ends older sessions whatever store holds them.
-passport.serializeUser((user, done) => done(null, { u: user.username, v: user.sessionVersion || 0 }));
+// The session holds the account's id (never the username, which someone else can take after the
+// account is deleted) and its sessionVersion. A password change, reset or suspension raises the
+// version, which ends older sessions whatever store holds them.
+passport.serializeUser((user, done) => done(null, { id: String(user._id), v: user.sessionVersion || 0 }));
 passport.deserializeUser(async (saved, done) => {
     try {
-        const { u, v } = typeof saved === "string" ? { u: saved, v: 0 } : saved; // older sessions hold just the name
-        const user = await User.findOne({ username: u });
-        done(null, user && !user.suspended && (user.sessionVersion || 0) === v ? user : false);
+        const user = saved?.id ? await User.findById(saved.id) : null; // sessions from before ids are ended
+        done(null, user && !user.suspended && (user.sessionVersion || 0) === saved.v ? user : false);
     } catch (err) {
         done(err);
     }

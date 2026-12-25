@@ -6,8 +6,10 @@ const { requireAdmin } = require("../../middleware/auth");
 const { objectId } = require("../../middleware/params");
 const admin = require("./admin.service");
 const v = require("./admin.validation");
+const vitals = require("../vitals/vitals.api");
 
 router.use(requireAdmin);
+router.get("/vitals", async (req, res) => res.json(await vitals.summary()));
 router.param("id", objectId);
 
 const done = (res) => res.json({ ok: true });

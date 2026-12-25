@@ -14,8 +14,10 @@ export default function NavBar() {
     const open = openOn === pathname;
 
     async function signOut() {
+        // leave first: on a protected page the guard would otherwise send us to the login screen
+        // and straight back here at the next sign-in, which may be someone else's
+        await navigate(PATHS.home);
         await logout();
-        navigate(PATHS.home);
     }
 
     return (

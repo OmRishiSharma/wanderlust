@@ -1,7 +1,9 @@
 // Account rules: registration, Google sign-in, password reset and email verification.
 // No req/res here, so the HTML pages and the JSON API share the same behaviour.
 const crypto = require("crypto");
+const config = require("../../config");
 const User = require("../users/user.model");
+const realtime = require("../../realtime");
 const { verifyIdToken } = require("./firebase");
 const { createToken, hash } = require("./tokens");
 const { sendMail } = require("../../services/mailer");
@@ -54,6 +56,7 @@ async function signInWithGoogle(idToken) {
             existing.hasPassword = false;
             existing.sessionVersion += 1; // ends the previous holder's sessions
             await existing.save();
+            realtime.endUser(existing._id);
         }
         if (existing.suspended) return { status: 403, error: "This account has been suspended." };
         return { user: existing };
@@ -62,7 +65,7 @@ async function signInWithGoogle(idToken) {
     const rawName = (fbUser.displayName || email.split("@")[0]).replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 25) || "user";
     let username = rawName;
     let count = 1;
-    while (await User.exists({ username })) username = `${rawName.slice(0, 20)}_${count++}`;
+    while (await User.findByUsername(username)) username = `${rawName.slice(0, 20)}_${count++}`;
     const user = new User({ username, email, emailVerified: true, hasPassword: false });
     await user.setPassword(randomPassword());
     await user.save();
@@ -86,15 +89,13 @@ async function requestPasswordReset(email, linkFor) {
     if (!user) return;
     const t = createToken(RESET_TTL);
     await User.updateOne({ _id: user._id }, { resetTokenHash: t.hash, resetExpires: t.expires });
-    try {
-        await sendMail({
-            to: user.email,
-            subject: "Reset your Wanderlust password",
-            text: `Hi ${user.username},\n\nUse this link to choose a new password. It works once and expires in 1 hour:\n${linkFor(t.token)}\n\nIf you didn't ask for this, you can ignore this email; your password won't change.`,
-        });
-    } catch (e) {
-        console.error("reset email failed:", e.message);
-    }
+    const sending = sendMail({
+        to: user.email,
+        subject: "Reset your Wanderlust password",
+        text: `Hi ${user.username},\n\nUse this link to choose a new password. It works once and expires in 1 hour:\n${linkFor(t.token)}\n\nIf you didn't ask for this, you can ignore this email; your password won't change.`,
+    }).catch((e) => console.error("reset email failed:", e.message));
+    // serverless functions stop with the response, so only there is the send waited for
+    if (config.isVercel) await sending;
 }
 
 const findByResetToken = (token) =>
@@ -112,6 +113,7 @@ async function resetPassword(token, password) {
     user.hasPassword = true;
     user.sessionVersion += 1; // signs out every existing session
     await user.save();
+    realtime.endUser(user._id);
     return true;
 }
 

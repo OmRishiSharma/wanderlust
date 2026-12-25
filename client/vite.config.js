@@ -15,6 +15,6 @@ export default defineConfig(({ mode }) => {
             // so the browser sees one origin and session cookies just work.
             proxy: { "^/(?!app(/|$)).*": { target: server, ws: true } }, // ws: live trip updates
         },
-        test: { environment: "jsdom", include: ["tests/**/*.test.{js,jsx}"] },
+        test: { environment: "jsdom", include: ["tests/**/*.test.{js,jsx}"], coverage: { include: ["src/**/*.{js,jsx}"] } },
     };
 });

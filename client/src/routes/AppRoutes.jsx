@@ -2,21 +2,21 @@ import { lazy } from "react";
 import { Route, Routes } from "react-router";
 import { PATHS } from "../constants/paths.js";
 import RootLayout from "../layouts/RootLayout.jsx";
-import DashboardPage from "../pages/DashboardPage.jsx";
-import ForgotPage from "../pages/ForgotPage.jsx";
-import ResetPage from "../pages/ResetPage.jsx";
-import SettingsPage from "../pages/SettingsPage.jsx";
-import VerifyPage from "../pages/VerifyPage.jsx";
 import ExplorePage from "../pages/ExplorePage.jsx";
 import HomePage from "../pages/HomePage.jsx";
-import NewTripPage from "../pages/NewTripPage.jsx";
-import TripsPage from "../pages/TripsPage.jsx";
 import LoginPage from "../pages/LoginPage.jsx";
 import NotFoundPage from "../pages/NotFoundPage.jsx";
 import RegisterPage from "../pages/RegisterPage.jsx";
 import RequireAuth from "./RequireAuth.jsx";
 
 // Larger screens that not every visitor needs load on demand.
+const DashboardPage = lazy(() => import("../pages/DashboardPage.jsx"));
+const ForgotPage = lazy(() => import("../pages/ForgotPage.jsx"));
+const ResetPage = lazy(() => import("../pages/ResetPage.jsx"));
+const SettingsPage = lazy(() => import("../pages/SettingsPage.jsx"));
+const VerifyPage = lazy(() => import("../pages/VerifyPage.jsx"));
+const NewTripPage = lazy(() => import("../pages/NewTripPage.jsx"));
+const TripsPage = lazy(() => import("../pages/TripsPage.jsx"));
 const AdminPage = lazy(() => import("../pages/AdminPage.jsx"));
 const ProfilePage = lazy(() => import("../pages/ProfilePage.jsx"));
 const SharedTripPage = lazy(() => import("../pages/SharedTripPage.jsx"));

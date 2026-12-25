@@ -94,6 +94,8 @@ test("admin page is closed to users; an admin can add and remove a destination",
     await page.goto("/app/admin");
     await expect(page.getByText("This area is for administrators.")).toBeVisible();
     await page.getByRole("button", { name: "Log out" }).click();
+    await expect(page.getByRole("link", { name: "Log in" })).toBeVisible(); // signed out before moving on
+    await expect(page).toHaveURL(/\/app\/?$/); // the home page, not a login that leads back to admin
 
     await signIn(page, "admin");
     const problems = watch(page);

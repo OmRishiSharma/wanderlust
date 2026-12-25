@@ -101,6 +101,10 @@ test("write with photos, follow, like, comment, report, and an admin removes it"
     await audit(admin);
     await item.getByRole("button", { name: /^Remove the post/ }).click();
     await expect(item).toHaveCount(0);
+    // speed measurements from the visits so far are listed for admins
+    await admin.getByRole("button", { name: /performance/i }).click();
+    await expect(admin.getByRole("group", { name: "Web vitals" })).toBeVisible();
+    await audit(admin);
     expect([...writer.problems, ...reader.problems]).toEqual([]);
     await p.goto(postUrl); // gone: the API answers 404 from here on
     await expect(p.getByRole("link", { name: "Back to the community" })).toBeVisible();

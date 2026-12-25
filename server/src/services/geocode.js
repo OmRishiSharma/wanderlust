@@ -1,23 +1,15 @@
-// Free geocoding through OpenStreetMap's Nominatim. Failures are non-fatal:
-// a listing without coordinates simply doesn't appear on the map.
-const USER_AGENT = "WanderlustPortfolioApp/1.0";
+// Coordinates for a listing's address, through the same queued, cached Nominatim client as the
+// place search. Failures are not fatal: a listing without coordinates is just not on the map.
+const config = require("../config");
+const { getJson } = require("./external");
 
 async function geocode(query) {
-    if (process.env.NODE_ENV === "test") return null; // never hit the network from tests
-    if (!query || typeof fetch !== "function") return null;
+    if (config.isTest || !query) return null; // never hit the network from tests
     try {
-        const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(query)}`;
-        const res = await fetch(url, {
-            headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
-            signal: AbortSignal.timeout(6000),
-        });
-        if (!res.ok) return null;
-        const [hit] = await res.json();
-        if (!hit) return null;
-        const lng = Number(hit.lon);
-        const lat = Number(hit.lat);
-        if (!Number.isFinite(lng) || !Number.isFinite(lat)) return null;
-        return { type: "Point", coordinates: [lng, lat] };
+        const params = new URLSearchParams({ format: "jsonv2", limit: "1", q: query });
+        const [hit] = await getJson(`${config.travel.placesUrl}/search?${params}`, { label: "Geocoding", ttlMs: 24 * 60 * 60 * 1000, service: "places" });
+        const coordinates = [Number(hit?.lon), Number(hit?.lat)];
+        return coordinates.every(Number.isFinite) ? { type: "Point", coordinates } : null;
     } catch {
         return null;
     }

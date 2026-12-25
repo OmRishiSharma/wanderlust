@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.0.0 (in progress): Phase 11, testing, security and performance
+
+- Fixed: a signed-in user could crash the server through the live connection.
+- Fixed: an old sign-in could carry over to a new account that reused a deleted account's username. Everyone is asked to sign in once again after this update.
+- Fixed: a redirect to another site through `?next=`; deleting an account resetting the site's AI limit; a host deleting a listing with upcoming bookings; Google sign-up creating usernames differing only in capitals; the same person listed twice in an expense split.
+- Fixed: logging out from a protected page could show a login form that led back to that page.
+- Added rate limits for listing and profile changes, a cap of 50 listings per host, and queued geocoding.
+- Live connections close at logout, password change and suspension.
+- No session is stored for requests that do not need one.
+- Smaller first download, less layout shift while loading, and new database indexes.
+- Core Web Vitals monitoring for admins.
+- Component, security, keyboard and load-budget tests. See [docs/QUALITY.md](docs/QUALITY.md).
+- `nodemon` replaced with Node's own watch mode; `npm audit` is clean.
+
 ## v2.0.0 (in progress): Phase 10, community and shared trips
 
 - Community: travel posts and blogs with up to six photos, likes, comments, following, a "Following" feed and public traveller profiles. Anyone can read; writing needs an account.

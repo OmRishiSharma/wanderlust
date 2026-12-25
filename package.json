@@ -26,7 +26,8 @@
     "make-admin": "npm run make-admin -w server --",
     "migrate:slots": "npm run migrate:slots -w server",
     "migrate:images": "npm run migrate:images -w server",
-    "og-image": "npm run og-image -w server"
+    "og-image": "npm run og-image -w server",
+    "test:coverage": "npm run test:coverage -w server && npm run test:coverage -w client"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

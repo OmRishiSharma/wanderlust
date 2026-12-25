@@ -147,6 +147,7 @@ async function assertImageLimit(count, uploaded, message) {
 }
 
 async function create(data, files, ownerId) {
+    await assertRoom(ownerId);
     const uploaded = await saveImages(files);
     const images = [...uploaded];
     if (data.image && data.image.url) images.push({ url: data.image.url });
@@ -159,6 +160,13 @@ async function create(data, files, ownerId) {
     if (geometry) listing.geometry = geometry;
     await listing.save();
     return listing;
+}
+
+const MAX_PER_HOST = 50;
+async function assertRoom(ownerId) {
+    if ((await Listing.countDocuments({ owner: ownerId })) >= MAX_PER_HOST) {
+        throw new ExpressError(409, `You can have at most ${MAX_PER_HOST} listings. Delete one first.`);
+    }
 }
 
 async function update(id, data, files) {
@@ -194,8 +202,11 @@ async function update(id, data, files) {
     return listing;
 }
 
-// Removes the listing with its reviews, bookings, photos and favourite entries.
+// Removes the listing with its reviews, bookings, photos and favourite entries. Refused while
+// guests are still due, because their bookings would disappear with it.
 async function remove(id) {
+    const due = await Booking.countDocuments({ listing: id, status: "confirmed", checkOut: { $gt: startOfTodayUTC() } });
+    if (due) throw new ExpressError(409, `This stay has ${due} upcoming booking(s). Cancel them first.`);
     const listing = await Listing.findByIdAndDelete(id);
     if (!listing) throw notFound();
     const files = new Map();

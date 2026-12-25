@@ -33,6 +33,7 @@ router.use("/", require("../modules/trips/collab.api"));
 router.use("/trips/:tripId", require("../modules/expenses/expenses.api"));
 router.use("/trips", require("../modules/trips/trips.api"));
 router.get("/shared/:token", wrapAsync(async (req, res) => res.json({ trip: await trips.shared(String(req.params.token)) })));
+router.use("/vitals", require("../modules/vitals/vitals.api").router);
 router.use("/community", require("../modules/community/community.api"));
 router.use("/destinations", require("../modules/destinations/destinations.api"));
 router.get("/me/dashboard", requireAuth, wrapAsync(async (req, res) => res.json(await dashboard(req.user._id))));

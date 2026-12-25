@@ -2,7 +2,6 @@
 // deliberate request that goes through the trips service like any other edit.
 const mongoose = require("mongoose");
 const Conversation = require("./conversation.model");
-const AiUsage = require("./aiUsage.model");
 const Destination = require("../destinations/destination.model");
 const User = require("../users/user.model");
 const trips = require("../trips/trips.service");
@@ -57,7 +56,9 @@ async function remove(id, userId) {
     await (await findOwn(id, userId)).deleteOne();
 }
 
-const removeForUser = (userId) => Promise.all([Conversation.deleteMany({ user: userId }), AiUsage.deleteMany({ user: userId })]);
+// Usage counts stay: the site-wide daily limit is summed from them, so deleting an account
+// must not give that allowance back.
+const removeForUser = (userId) => Conversation.deleteMany({ user: userId });
 
 // Recent turns, oldest first, starting with the traveller. The latest proposal is included
 // so "make it cheaper" has something to work from.

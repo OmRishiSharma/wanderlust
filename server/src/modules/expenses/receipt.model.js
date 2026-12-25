@@ -1,5 +1,5 @@
 // Receipts are financial documents, so they live in the database and are only ever sent to
-// the trip's owner. (Photo uploads elsewhere get public addresses, which would not do.)
+// people on the trip. (Photo uploads elsewhere get public addresses, which would not do.)
 const mongoose = require("mongoose");
 const { Schema } = mongoose;
 

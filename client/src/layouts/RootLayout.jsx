@@ -1,11 +1,14 @@
 import { Suspense, useEffect } from "react";
 import { Outlet, useLocation } from "react-router";
-import { domAnimation, LazyMotion, MotionConfig } from "motion/react";
+import { LazyMotion, MotionConfig } from "motion/react";
 import * as m from "motion/react-m";
 import Footer from "../components/layout/Footer.jsx";
 import NavBar from "../components/navigation/NavBar.jsx";
 import Skeleton from "../components/ui/Skeleton.jsx";
 import ToastProvider from "../components/ui/ToastProvider.jsx";
+
+// the animation engine arrives after the first paint
+const motionFeatures = () => import("./motionFeatures.js").then((module) => module.default);
 
 export default function RootLayout() {
     const { pathname, key } = useLocation();
@@ -15,7 +18,7 @@ export default function RootLayout() {
     }, [pathname]);
 
     return (
-        <LazyMotion features={domAnimation} strict>
+        <LazyMotion features={motionFeatures} strict>
             <MotionConfig reducedMotion="user">
                 <ToastProvider>
                     <a className="skip-link" href="#main">

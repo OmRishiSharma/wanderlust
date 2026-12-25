@@ -22,6 +22,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Known vulnerabilities in dependencies
+        run: npm audit --audit-level=high
       - name: Lint
         run: npm run lint
       - name: Server and client tests

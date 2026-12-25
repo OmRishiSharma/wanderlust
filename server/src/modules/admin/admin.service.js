@@ -8,9 +8,9 @@ const DestinationReview = require("../destinations/destinationReview.model");
 const listings = require("../listings/listings.service");
 const { removeReview } = require("../reviews/reviews.service");
 const { deleteAccount } = require("../users/account.service");
-const { startOfTodayUTC } = require("../bookings/booking.rules");
 const { escapeRegex } = require("../listings/search");
 const ExpressError = require("../../utils/ExpressError");
+const realtime = require("../../realtime");
 
 const PAGE = 20;
 
@@ -59,7 +59,10 @@ async function updateUser(actor, id, { role, suspended }) {
     if (role) user.role = role;
     if (suspended !== undefined) {
         user.suspended = suspended;
-        if (suspended) user.sessionVersion += 1; // signs them out now
+        if (suspended) {
+            user.sessionVersion += 1; // signs them out now
+            realtime.endUser(user._id);
+        }
     }
     await user.save();
     return adminUser(user);
@@ -137,12 +140,7 @@ async function listStays({ q, page }) {
     };
 }
 
-// Removing a stay erases its bookings, so it is refused while guests are still due.
-async function deleteStay(id) {
-    const due = await Booking.countDocuments({ listing: id, status: "confirmed", checkOut: { $gt: startOfTodayUTC() } });
-    if (due) throw new ExpressError(409, `This stay has ${due} upcoming booking(s). Cancel them first.`);
-    await listings.remove(id);
-}
+const deleteStay = (id) => listings.remove(id); // refuses while guests are still due
 
 async function listReviews({ page }) {
     const { docs, ...rest } = await paged(Review, {}, page, (x) => x.populate("author", "username").populate("listing", "title"));

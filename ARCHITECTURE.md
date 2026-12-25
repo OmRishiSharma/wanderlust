@@ -53,6 +53,7 @@ docs/                   audit and contributor guide
 | reviews | Live | model, service, ownership guard |
 | tools | Live | routing, weather, nearby sights, place search, rates API |
 | web | Live | privacy, terms, health, robots, sitemap |
+| vitals | Live | anonymous Core Web Vitals counts and their admin summary |
 | destinations | Model, service, JSON API | ratings are aggregated from stay reviews by country |
 | account, admin | Service, JSON API | account acts only on the signed-in user; admin routes require the role |
 | trips | Live | JSON API, service, validation; owns trips and their itinerary days |

@@ -155,7 +155,8 @@ function DeleteAccount({ hasPassword }) {
     const [open, setOpen] = useState(false);
     const { busy, error, submit } = useSubmit(async (values) => {
         await api.post("/account/delete", values);
-        navigate(PATHS.home);
+        await navigate(PATHS.home);
+        await new Promise((resolve) => setTimeout(resolve)); // the home page is shown before the guard can react
         setUser(null);
         notify("Your account has been deleted");
     });

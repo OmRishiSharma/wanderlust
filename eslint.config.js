@@ -5,7 +5,7 @@ const reactHooks = require("eslint-plugin-react-hooks");
 const unused = ["error", { args: "none", caughtErrors: "none", ignoreRestSiblings: true }];
 
 module.exports = [
-    { ignores: ["**/node_modules/", "**/dist/", "_legacy/", "server/public/vendor/", "test-results/", "playwright-report/"] },
+    { ignores: ["**/coverage/**", "**/node_modules/", "**/dist/", "_legacy/", "server/public/vendor/", "test-results/", "playwright-report/"] },
     js.configs.recommended,
     { rules: { "no-unused-vars": unused } },
     {

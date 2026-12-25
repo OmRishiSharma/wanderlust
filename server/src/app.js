@@ -1,5 +1,6 @@
 const path = require("path");
 const express = require("express");
+const { limitsOff } = require("./middleware/rateLimit");
 const compression = require("compression");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
@@ -106,7 +107,7 @@ app.use(
         limit: 300,
         standardHeaders: "draft-7",
         legacyHeaders: false,
-        skip: (req) => (config.isTest && !process.env.TEST_RATE_LIMIT) || req.path === "/healthz",
+        skip: (req) => limitsOff() || req.path === "/healthz",
     })
 );
 
@@ -149,8 +150,9 @@ app.use(passport.session());
 app.use((req, res, next) => {
     res.locals.currentUser = req.user || null;
     res.locals.firebaseConfig = config.firebase.enabled ? config.firebase : null;
-    res.locals.success = req.flash("success");
-    res.locals.error = req.flash("error");
+    // reading flash messages writes to the session, so only do it when there are some
+    res.locals.success = req.session.flash ? req.flash("success") : [];
+    res.locals.error = req.session.flash ? req.flash("error") : [];
     res.locals.currentPath = req.path;
     res.locals.title = undefined;
     res.locals.description = "Discover and book unique stays around the world.";

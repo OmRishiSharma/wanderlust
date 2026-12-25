@@ -7,6 +7,8 @@ const { baseUrl } = require("./utils/url");
 
 let io = null;
 const room = (tripId) => `trip:${tripId}`;
+// Socket.IO runs handlers outside any try, so anything a browser sends is checked before use.
+const isId = (value) => typeof value === "string" && /^[a-f\d]{24}$/i.test(value);
 
 // Only pages from this site may open a connection.
 function sameOrigin(req) {
@@ -31,11 +33,11 @@ function attach(server, sessionMiddleware) {
     io.on("connection", (socket) => {
         const user = socket.request.user;
         if (!user) return socket.disconnect(true);
-        socket.join(`user:${user._id}`);
+        socket.join([`user:${user._id}`, `session:${socket.request.sessionID}`]);
         socket.on("join", async (tripId, done) => {
             const answer = typeof done === "function" ? done : () => {};
             try {
-                if (!/^[a-f\d]{24}$/i.test(tripId) || socket.rooms.size > 10) return answer(false);
+                if (!isId(tripId) || socket.rooms.size > 10) return answer(false);
                 await findFor(tripId, user._id, "viewer");
                 await socket.join(room(tripId));
                 answer(true);
@@ -43,7 +45,7 @@ function attach(server, sessionMiddleware) {
                 answer(false);
             }
         });
-        socket.on("leave", (tripId) => socket.leave(room(tripId)));
+        socket.on("leave", (tripId) => isId(tripId) && socket.leave(room(tripId)));
     });
     return io;
 }
@@ -53,6 +55,10 @@ const notify = (tripId) => io?.to(room(tripId)).emit("trip:changed", { tripId: S
 // Someone removed from a trip hears nothing more about it.
 const kick = (tripId, userId) => io?.in(`user:${userId}`).socketsLeave(room(tripId));
 
+// A connection is only checked when it opens, so it is closed when the sign-in behind it ends.
+const endSession = (sessionId) => io?.in(`session:${sessionId}`).disconnectSockets(true);
+const endUser = (userId) => io?.in(`user:${userId}`).disconnectSockets(true);
+
 const close = () => new Promise((resolve) => (io ? io.close(() => resolve()) : resolve()));
 
-module.exports = { attach, notify, kick, close };
+module.exports = { attach, notify, kick, endSession, endUser, close };

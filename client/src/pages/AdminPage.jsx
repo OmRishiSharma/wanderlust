@@ -4,12 +4,13 @@ import AdminDestinations from "../features/admin/AdminDestinations.jsx";
 import AdminList from "../features/admin/AdminList.jsx";
 import AiUsage from "../features/admin/AiUsage.jsx";
 import Reports from "../features/admin/Reports.jsx";
+import Vitals from "../features/admin/Vitals.jsx";
 import { useAuth } from "../features/auth/authContext.js";
 import { useFetch } from "../hooks/useFetch.js";
 import { api } from "../services/apiClient.js";
 import { date } from "../utils/format.js";
 
-const TABS = ["users", "destinations", "stays", "reviews", "place-reviews", "reports", "ai-usage"];
+const TABS = ["users", "destinations", "stays", "reviews", "place-reviews", "reports", "ai-usage", "performance"];
 const LABELS = { reviews: "Stay reviews", "place-reviews": "Destination reviews", "ai-usage": "AI usage" };
 const title = (s) => LABELS[s] || s[0].toUpperCase() + s.slice(1);
 
@@ -69,6 +70,7 @@ export default function AdminPage() {
                 {tab === "destinations" && <AdminDestinations />}
                 {tab === "ai-usage" && <AiUsage />}
                 {tab === "reports" && <Reports />}
+                {tab === "performance" && <Vitals />}
                 {tab === "stays" && (
                     <AdminList
                         key="stays"

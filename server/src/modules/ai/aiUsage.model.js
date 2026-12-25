@@ -10,6 +10,7 @@ const usageSchema = new Schema({
     inputTokens: count,
     outputTokens: count,
     failures: count,
+    createdAt: { type: Date, default: Date.now, expires: 180 * 24 * 60 * 60 }, // kept six months
 });
 usageSchema.index({ user: 1, day: 1 }, { unique: true });
 usageSchema.index({ day: 1 });

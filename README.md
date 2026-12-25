@@ -8,7 +8,7 @@ A full-stack stay-booking app in the spirit of Airbnb. Guests search, filter, sa
 |---|---|
 | Lighthouse Performance / Accessibility / Best Practices / SEO | **93-99 / 100 / 100 / 100** |
 | axe WCAG 2.2 AA violations (public + logged-in pages, light + dark) | **0** |
-| Automated tests | **166 server + 8 client + 49 browser**, all green |
+| Automated tests | **173 server + 28 client + 56 browser**, all green |
 
 ## Screenshots
 
@@ -52,7 +52,7 @@ _Add screenshots to `docs/` and link them here._
 | Security / perf | Helmet, express-rate-limit, compression |
 | Tests | `node:test`, Vitest, Playwright, axe-core |
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for routes, data model and request flow, [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for code standards, and [CHANGELOG.md](CHANGELOG.md) for what changed and what is still open.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for routes, data model and request flow, [docs/QUALITY.md](docs/QUALITY.md) for testing, security and performance, [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for code standards, and [CHANGELOG.md](CHANGELOG.md) for what changed and what is still open.
 
 ## Getting started
 
@@ -90,8 +90,8 @@ npm run dev               # pages on http://localhost:8080, React on http://loca
 | `npm run dev` / `npm start` | Server and client with reload / production server |
 | `npm run build:client` | Build the React app into `client/dist` |
 | `npm run lint` | ESLint for server, client and tests |
-| `npm test` | 166 server and 8 client tests (needs a local MongoDB; creates and drops `wanderlust_test_*` databases) |
-| `npm run test:e2e` | 49 Playwright tests (build the client first): axe, responsive (320-1440 px), console errors, user flows. Needs `npx playwright install chromium` once |
+| `npm test` | 173 server and 28 client tests (needs a local MongoDB; creates and drops `wanderlust_test_*` databases) |
+| `npm run test:e2e` | 56 Playwright tests (build the client first): axe, responsive (320-1440 px), console errors, user flows. Needs `npx playwright install chromium` once |
 | `npm run seed` / `seed:fast` | Reset and load demo data |
 | `npm run migrate:images` | One-off: copy each legacy single `image` into the new `images[]` gallery (idempotent) |
 | `npm run migrate:slots` | One-off: create night slots for bookings made before atomic booking existed |

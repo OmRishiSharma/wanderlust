@@ -21,5 +21,5 @@ module.exports = {
     validateExpense: validate(Joi.object({ ...fields, title: fields.title.required(), amount: fields.amount.required(), spentOn: fields.spentOn.required() })),
     validateExpenseUpdate: validate(Joi.object(fields).min(1)),
     validateBudget: validate(Joi.object({ total: amount.required(), categories: Joi.object(Object.fromEntries(Expense.CATEGORIES.map((c) => [c, amount]))).required() })),
-    validatePeople: validate(Joi.object({ people: Joi.array().items(Joi.object({ id: id.allow(""), name: Joi.string().trim().min(1).max(40).required() })).max(20).required() })),
+    validatePeople: validate(Joi.object({ people: Joi.array().items(Joi.object({ id: id.allow(""), name: Joi.string().trim().min(1).max(40).required() })).max(20).unique((a, b) => Boolean(a.id) && a.id === b.id).required() })),
 };

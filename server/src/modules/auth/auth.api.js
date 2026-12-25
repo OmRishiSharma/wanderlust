@@ -8,6 +8,7 @@ const auth = require("./auth.service");
 const { ensureToken } = require("../../middleware/csrf");
 const { requireAuth } = require("../../middleware/auth");
 const { apiLimiter } = require("../../middleware/rateLimit");
+const realtime = require("../../realtime");
 const { validateSignup, validateLogin, validateForgot, validateReset } = require("./auth.validation");
 const { publicUser } = require("../users/users.service");
 const { absoluteUrl } = require("../../utils/url");
@@ -71,6 +72,7 @@ router.post("/verify/:token", wrapAsync(async (req, res) => {
 }));
 
 router.post("/logout", (req, res, next) => {
+    realtime.endSession(req.sessionID);
     req.logout((err) => (err ? next(err) : session(req, res)));
 });
 

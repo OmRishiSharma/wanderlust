@@ -13,7 +13,7 @@ const REPORTABLE = ["post", "comment", "review"];
 
 module.exports = {
     REPORTABLE,
-    Comment: make("Comment", { post: ref("Post"), author: ref("User"), text: { type: String, required: true, trim: true, maxlength: 1000 } }, [{ post: 1, createdAt: 1 }]),
+    Comment: make("Comment", { post: ref("Post"), author: ref("User"), text: { type: String, required: true, trim: true, maxlength: 1000 } }, [{ post: 1, createdAt: 1 }], [{ author: 1 }]),
     Like: make("Like", { post: ref("Post"), user: ref("User") }, [{ post: 1, user: 1 }, { unique: true }]),
     Follow: make("Follow", { follower: ref("User"), following: ref("User") }, [{ follower: 1, following: 1 }, { unique: true }], [{ following: 1 }]),
     Report: make(

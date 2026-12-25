@@ -4,14 +4,17 @@ const rateLimit = require("express-rate-limit");
 const config = require("../config");
 const ExpressError = require("../utils/ExpressError");
 
+// Off in the server tests, and for the browser tests, which sign up and click far more than one
+// address may. The switch is ignored in production.
+const limitsOff = () => (config.isTest && !process.env.TEST_RATE_LIMIT) || (!config.isProd && process.env.DISABLE_RATE_LIMIT === "1");
+
 const base = (limit, windowMs, handler) =>
     rateLimit({
         windowMs,
         limit,
         standardHeaders: "draft-7",
         legacyHeaders: false,
-        // the browser tests sign up more people than one address may in an hour; ignored in production
-        skip: () => (config.isTest && !process.env.TEST_RATE_LIMIT) || (!config.isProd && process.env.DISABLE_RATE_LIMIT === "1"),
+        skip: limitsOff,
         handler,
     });
 
@@ -26,4 +29,4 @@ const apiLimiter = (limit, windowMs) =>
         next(new ExpressError(429, "Too many attempts. Please wait a few minutes and try again."))
     );
 
-module.exports = { formLimiter, apiLimiter };
+module.exports = { formLimiter, apiLimiter, limitsOff };

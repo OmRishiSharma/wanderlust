@@ -13,6 +13,7 @@ const reviewSchema = new Schema(
 
 // One review per guest per listing.
 reviewSchema.index({ listing: 1, author: 1 }, { unique: true });
+reviewSchema.index({ author: 1, createdAt: -1 });
 
 const Review = mongoose.model("Review", reviewSchema);
 

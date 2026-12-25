@@ -1,3 +1,4 @@
+const realtime = require("../../realtime");
 // HTML auth pages: translate requests into auth.service calls, then flash + redirect.
 const auth = require("./auth.service");
 const { safeNext, absoluteUrl } = require("../../utils/url");
@@ -35,6 +36,7 @@ module.exports.login = (req, res) => {
 };
 
 module.exports.logout = (req, res, next) => {
+    realtime.endSession(req.sessionID);
     req.logout((err) => {
         if (err) return next(err);
         req.flash("success", "You've been logged out.");

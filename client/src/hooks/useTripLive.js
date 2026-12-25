@@ -12,7 +12,6 @@ export function useTripLive(tripId, shared, onChange) {
     }, [onChange]);
 
     useEffect(() => {
-        if (import.meta.env.MODE === "test") return undefined;
         const socket = io({ reconnectionDelayMax: 10000 });
         let timer;
         const changed = (m) => {

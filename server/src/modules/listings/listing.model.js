@@ -65,6 +65,7 @@ listingSchema.index({ category: 1, price: 1 });
 listingSchema.index({ avgRating: -1, reviewCount: -1 });
 listingSchema.index({ createdAt: -1, _id: -1 });
 listingSchema.index({ owner: 1 });
+listingSchema.index({ country: 1, avgRating: -1, reviewCount: -1 }); // stays shown on a destination
 listingSchema.index({ geometry: "2dsphere" }, { sparse: true }); // map bounding-box queries
 
 const Listing = mongoose.model("Listing", listingSchema);

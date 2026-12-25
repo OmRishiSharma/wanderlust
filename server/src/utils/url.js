@@ -23,7 +23,8 @@ function safeNext(value, fallback = "/listings") {
     if (/[\u0000-\u001f\u007f]/.test(value)) return fallback;
     try {
         const u = new URL(value, "http://placeholder.invalid");
-        if (u.host !== "placeholder.invalid") return fallback;
+        // "/.//evil.com" normalises to "//evil.com", which a browser reads as another site
+        if (u.host !== "placeholder.invalid" || u.pathname.startsWith("//")) return fallback;
         return u.pathname + u.search + u.hash;
     } catch {
         return fallback;

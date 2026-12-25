@@ -14,6 +14,7 @@ const schema = new Schema(
 );
 schema.index({ destination: 1, author: 1 }, { unique: true });
 schema.index({ destination: 1, createdAt: -1 });
+schema.index({ author: 1 });
 
 // Keeps the average and count stored on the destination, so lists can filter and sort by them.
 schema.statics.refresh = async function refresh(destinationId) {

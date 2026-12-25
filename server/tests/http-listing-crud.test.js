@@ -219,6 +219,11 @@ test("deleting a listing cascades to reviews, bookings, night slots, favourites 
     assert.ok((await BookingNight.countDocuments({ listing: l._id })) === 2);
     assert.ok((await User.findById(guest._id)).favourites.length === 1);
 
+    // refused while a guest is still due: their booking would vanish with it
+    await c.post(`/listings/${l._id}?_method=DELETE`, {});
+    assert.equal(await Listing.countDocuments({ _id: l._id }), 1);
+    await Booking.updateMany({ listing: l._id, checkOut: { $gt: new Date() } }, { status: "cancelled" });
+
     await c.post(`/listings/${l._id}?_method=DELETE`, {});
     assert.equal(await Listing.countDocuments({ _id: l._id }), 0);
     assert.equal(await Review.countDocuments({ listing: l._id }), 0);
