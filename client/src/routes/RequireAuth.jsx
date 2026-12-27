@@ -13,7 +13,7 @@ export default function RequireAuth({ role }) {
     if (role && user.role !== role) {
         return (
             <div className="container page">
-                <EmptyState title="Not available">
+                <EmptyState title="Not available" as="h1">
                     <p>This area is for administrators.</p>
                 </EmptyState>
             </div>

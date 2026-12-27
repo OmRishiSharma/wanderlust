@@ -14,7 +14,7 @@ export default function SharedTripPage() {
 
     return (
         <div className="container page trip">
-            {error && <LoadError error={error} onRetry={reload} />}
+            {error && <LoadError as="h1" error={error} onRetry={reload} />}
             {!trip && !error && <Skeleton variant="block" count={3} label="Loading itinerary" />}
             {trip && (
                 <>

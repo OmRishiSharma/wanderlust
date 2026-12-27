@@ -1,7 +1,7 @@
-export default function EmptyState({ title, children }) {
+export default function EmptyState({ title, children, as: Heading = "h3" }) {
     return (
         <div className="empty">
-            <h3>{title}</h3>
+            <Heading>{title}</Heading>
             {children}
         </div>
     );

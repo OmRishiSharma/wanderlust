@@ -14,7 +14,7 @@ const { geocode } = require("../src/services/geocode");
 const { data: baseListings } = require("./data");
 const C = require("./content");
 const { seedDestinations } = require("./destinations");
-const { addStays } = require("./moreStays");
+const { addStays, photosFor } = require("./moreStays");
 const Destination = require("../src/modules/destinations/destination.model");
 const DestinationReview = require("../src/modules/destinations/destinationReview.model");
 
@@ -177,8 +177,7 @@ async function main() {
         });
     }
     C.INDIA_LISTINGS.forEach((item, j) => {
-        const own = shuffle(poolByCategory[item.like] || allImages)[0];
-        const images = galleryFor(own, item.like).map((url) => ({ url }));
+        const images = photosFor(item.location);
         docs.push({
             title: item.title, description: item.description, location: item.location, country: item.country,
             category: item.category, price: item.price, currency: "INR", maxGuests: item.maxGuests,

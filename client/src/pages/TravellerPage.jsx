@@ -24,7 +24,7 @@ export default function TravellerPage() {
     if (profile.error) {
         return (
             <div className="container page">
-                <LoadError error={profile.error} onRetry={profile.reload} />
+                <LoadError as="h1" error={profile.error} onRetry={profile.reload} />
             </div>
         );
     }

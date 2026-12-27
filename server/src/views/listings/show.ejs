@@ -60,11 +60,14 @@
                 </li>
             <% }) %>
         </ul>
-        <span class="gallery-counter" data-gallery-counter aria-hidden="true">1 / <%= shown.length %></span>
         <% if (shown.length > 1) { %>
+            <span class="gallery-counter" data-gallery-counter aria-hidden="true">1 / <%= shown.length %></span>
             <button type="button" class="btn btn-light btn-sm gallery-all" data-gallery-open="0"><%- icon("grid") %> Show all <%= shown.length %> photos</button>
         <% } %>
     </section>
+    <% shown.filter((img) => img.credit).forEach((img) => { %>
+        <p class="muted photo-credit">Photo of the area: <a href="<%= img.creditUrl %>" target="_blank" rel="noreferrer"><%= img.credit %></a></p>
+    <% }) %>
 
     <dialog class="lightbox" data-lightbox aria-label="Photo viewer">
         <div class="lightbox-bar">

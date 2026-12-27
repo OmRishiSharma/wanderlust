@@ -4,8 +4,8 @@ const { connect, mongoose } = require("../src/db/connection");
 const User = require("../src/modules/users/user.model");
 const Listing = require("../src/modules/listings/listing.model");
 const C = require("./content");
-const { data: baseListings } = require("./data");
 const { rows } = require("./morePlaces");
+const { DATA, unsplash } = require("./destinations");
 
 const MAX_PER_HOST = 50;
 
@@ -36,23 +36,23 @@ const STAYS = [
     ["Lakeshore Chalet in Queenstown", "Queenstown", "Mountain", 18000, 6, "A warm chalet with wide windows over Lake Wakatipu."],
 ];
 
+// A sample stay shows the guide's photo of the place it is in, so the picture never contradicts the text.
+function photosFor(location) {
+    const row = DATA.find(([name]) => location.includes(name)) || DATA.find(([name]) => name === "Kerala" && location.includes("Kerala"));
+    if (!row) throw new Error(`No destination photo for ${location}`);
+    const photo = row[3];
+    return [typeof photo === "string" ? { url: unsplash(photo) } : { ...photo }];
+}
+
 function documents() {
-    const pool = {};
-    for (const item of baseListings) (pool[item.title.match(/beach|island/i) ? "Beach" : item.title.match(/mountain|chalet|cabin|treehouse|cottage/i) ? "Cabin" : "City"] ||= []).push(item.image.url);
-    const photosFor = (category, i) => {
-        const set = pool[["Beach"].includes(category) ? "Beach" : ["Cabin", "Mountain", "Countryside"].includes(category) ? "Cabin" : "City"];
-        return [0, 1, 2].map((k) => ({ url: set[(i + k) % set.length] }));
-    };
-
     const near = Object.fromEntries(rows.map(([name, country, , , [lng, lat]]) => [name, { country, lng, lat }]));
-    const own = STAYS.map(([title, place, category, price, maxGuests, description], i) => {
+    const own = STAYS.map(([title, place, category, price, maxGuests, description]) => {
         const { country, lng, lat } = near[place];
-        return { title, description, location: place, country, category, price, maxGuests, coords: [lng + 0.008, lat + 0.006], i };
+        return { title, description, location: place, country, category, price, maxGuests, coords: [lng + 0.008, lat + 0.006] };
     });
-    const earlier = C.INDIA_LISTINGS.map((s, i) => ({ ...s, i: own.length + i }));
-
-    return [...earlier, ...own].map((s) => {
-        const images = photosFor(s.category, s.i);
+    
+    return [...C.INDIA_LISTINGS, ...own].map((s) => {
+        const images = photosFor(s.location);
         return {
             title: s.title, description: s.description, location: s.location, country: s.country, category: s.category,
             price: s.price, currency: "INR", maxGuests: s.maxGuests,
@@ -85,7 +85,7 @@ async function addStays() {
     return added;
 }
 
-module.exports = { addStays };
+module.exports = { addStays, photosFor, documents };
 
 if (require.main === module) {
     (async () => {

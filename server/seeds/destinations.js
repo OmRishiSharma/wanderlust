@@ -114,7 +114,7 @@ async function seedDestinations() {
     return DATA.length;
 }
 
-module.exports = { seedDestinations, DATA };
+module.exports = { seedDestinations, DATA, unsplash: photo };
 
 if (require.main === module) {
     (async () => {

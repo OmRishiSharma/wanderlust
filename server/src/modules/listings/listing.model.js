@@ -15,6 +15,8 @@ const imageSchema = new Schema(
     {
         url: { type: String, required: true },
         filename: String, // set for images we host (Cloudinary public id / local file name)
+        credit: String, // shown under the gallery when a photo's licence asks for it
+        creditUrl: String,
     },
     { _id: false }
 );

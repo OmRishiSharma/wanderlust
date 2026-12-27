@@ -5,6 +5,8 @@
 - 32 more destinations (50 in total) and 31 more sample stays.
 - `npm run seed:places` adds missing destinations and stays to an existing database without changing or removing anything.
 - New destination photos come from Wikimedia Commons and show their credit on the destination page.
+- Fixed: new sample stays showed unrelated photos; they now show the place they are in.
+- Fixed: error screens without a main heading, pagination buttons wrapping onto two lines, and a console error when speed reports hit their limit.
 
 ## v2.0.0 (in progress): Phase 11, testing, security and performance
 

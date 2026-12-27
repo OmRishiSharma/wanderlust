@@ -258,6 +258,9 @@
     border-radius: var(--r-lg);
     text-align: center;
 }
+.empty h1 {
+    font-size: var(--fs-xl);
+}
 .empty p:last-child {
     margin: 0;
 }

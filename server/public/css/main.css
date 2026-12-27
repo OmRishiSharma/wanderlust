@@ -137,6 +137,7 @@ h1, h2, h3, h4 { margin: 0 0 var(--s-3); line-height: 1.2; font-family: var(--fo
 h1 { font-size: var(--fs-2xl); }
 h2 { font-size: var(--fs-xl); }
 .h3 { font-size: 1.3rem; }
+.photo-credit { margin-top: 8px; font-size: .85rem; }
 .h4 { font-size: 1.1rem; }
 p { margin: 0 0 var(--s-3); }
 ul, ol { margin: 0; padding: 0; list-style: none; }
@@ -460,7 +461,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 }
 
 /* pagination */
-.pagination { display: flex; justify-content: center; align-items: center; gap: var(--s-2); margin: var(--s-7) 0 var(--s-6); }
+.pagination .btn, .pagination a, .pagination span { white-space: nowrap; }
+.pagination { flex-wrap: wrap; display: flex; justify-content: center; align-items: center; gap: var(--s-2); margin: var(--s-7) 0 var(--s-6); }
 .page-btn { display: inline-grid; place-items: center; min-width: 40px; height: 40px; padding: 0 var(--s-2); border-radius: var(--r-md); border: 1px solid var(--border); background: var(--surface); font-weight: 600; font-size: var(--fs-sm); transition: all var(--t-fast); }
 .page-btn:hover { border-color: var(--accent-text); }
 .page-btn.is-active { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-fg); }

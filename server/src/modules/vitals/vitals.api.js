@@ -3,7 +3,7 @@ const Joi = require("joi");
 const WebVital = require("./vitals.model");
 const validate = require("../../middleware/validate");
 const wrapAsync = require("../../utils/wrapAsync");
-const { apiLimiter } = require("../../middleware/rateLimit");
+const { quietLimiter } = require("../../middleware/rateLimit");
 
 const METRICS = ["CLS", "INP", "LCP", "FCP", "TTFB"];
 // a fixed list, so no address (with its ids or tokens) is ever stored
@@ -21,7 +21,7 @@ const day = (date) => date.toISOString().slice(0, 10);
 const router = express.Router();
 
 // Sent by the browser as a page is left, without a CSRF token (see middleware/csrf.js).
-router.post("/", apiLimiter(100, 10 * 60 * 1000), validate(sample), wrapAsync(async (req, res) => {
+router.post("/", quietLimiter(100, 10 * 60 * 1000), validate(sample), wrapAsync(async (req, res) => {
     const { metric, rating, page } = req.body;
     await WebVital.updateOne(
         { day: day(new Date()), metric, page: PAGES.includes(page) ? page : "other" },

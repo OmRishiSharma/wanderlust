@@ -135,7 +135,7 @@ async function findOrFail(id, { lean = false } = {}) {
 
 // The photos a listing already has (un-migrated listings only have the single `image` field).
 function existingImages(listing) {
-    if (listing.images && listing.images.length) return listing.images.map((i) => ({ url: i.url, filename: i.filename }));
+    if (listing.images && listing.images.length) return listing.images.map((i) => ({ url: i.url, filename: i.filename, credit: i.credit, creditUrl: i.creditUrl }));
     const { image } = listing;
     return image && image.url && image.url !== Listing.DEFAULT_IMAGE ? [{ url: image.url, filename: image.filename }] : [];
 }

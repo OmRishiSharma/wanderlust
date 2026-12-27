@@ -93,7 +93,7 @@ test("listing page: map panel is lazy too", async ({ page }) => {
 });
 
 test("gallery: grid, fullscreen lightbox, keyboard navigation, Esc closes and focus returns", async ({ page }) => {
-    await page.goto(await firstListingPath(page));
+    await page.goto(await firstListingPath(page, "?q=Tuscany")); // a stay with several photos
     const cells = await page.locator(".gallery-cell").count();
     expect(cells).toBeGreaterThanOrEqual(3);
     const opener = page.locator("[data-gallery-open]").first();
@@ -114,7 +114,7 @@ test("gallery: grid, fullscreen lightbox, keyboard navigation, Esc closes and fo
 
 test("gallery on mobile is a swipe carousel with a counter", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
-    await page.goto(await firstListingPath(page));
+    await page.goto(await firstListingPath(page, "?q=Tuscany")); // a stay with several photos
     const track = page.locator(".gallery-track");
     expect(await track.evaluate((el) => getComputedStyle(el).scrollSnapType)).toContain("x");
     await expect(page.locator("[data-gallery-counter]")).toBeVisible();

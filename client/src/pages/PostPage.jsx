@@ -23,7 +23,7 @@ export default function PostPage() {
     if (error) {
         return (
             <div className="container page">
-                <LoadError error={error} onRetry={reload} />
+                <LoadError as="h1" error={error} onRetry={reload} />
                 <p>
                     <Link to={PATHS.community}>Back to the community</Link>
                 </p>

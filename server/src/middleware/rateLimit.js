@@ -29,4 +29,7 @@ const apiLimiter = (limit, windowMs) =>
         next(new ExpressError(429, "Too many attempts. Please wait a few minutes and try again."))
     );
 
-module.exports = { formLimiter, apiLimiter, limitsOff };
+// For background reports: over the limit they are dropped without an error in the visitor's console.
+const quietLimiter = (limit, windowMs) => base(limit, windowMs, (req, res) => res.status(204).end());
+
+module.exports = { formLimiter, apiLimiter, quietLimiter, limitsOff };

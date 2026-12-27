@@ -32,7 +32,7 @@ export default function TripPage() {
     if (error) {
         return (
             <div className="container page">
-                <LoadError error={error} onRetry={reload} />
+                <LoadError as="h1" error={error} onRetry={reload} />
                 <p>
                     <Link to={PATHS.trips}>Back to your trips</Link>
                 </p>
