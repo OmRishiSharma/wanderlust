@@ -61,6 +61,8 @@ app.use(
                     "https://images.unsplash.com",
                     "https://plus.unsplash.com",
                     "https://res.cloudinary.com",
+                    "https://thumb.wikimedia.org",
+                    "https://upload.wikimedia.org",
                     "https://*.tile.openstreetmap.org",
                     "https://server.arcgisonline.com",
                     "https://*.googleusercontent.com",

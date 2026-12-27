@@ -25,17 +25,17 @@ test("autocomplete works from the keyboard", async ({ page }) => {
 
 test("filters combine, live in the URL and clear; results are paged", async ({ page }) => {
     await page.goto("/app/explore");
-    await expect(page.getByRole("status").filter({ hasText: "18 destinations" })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "50 destinations" })).toBeVisible();
     await expect(cards(page)).toHaveCount(12);
     const firstPage = await cards(page).allTextContents();
     await page.getByRole("button", { name: "Next" }).click();
     await expect(page).toHaveURL(/page=2/);
-    await expect(cards(page)).toHaveCount(6);
+    await expect(cards(page)).toHaveCount(12);
     expect((await cards(page).allTextContents()).filter((n) => firstPage.includes(n))).toEqual([]);
 
     await page.getByLabel("Country").selectOption("India"); // a new filter returns to page 1
     await expect(page).not.toHaveURL(/page=/);
-    await expect(cards(page)).toHaveCount(4);
+    await expect(cards(page)).toHaveCount(12); // 20 in India, 12 to a page
     await page.getByLabel("Daily budget").selectOption("5000");
     await page.getByLabel("Good time to go").selectOption("s:jun-aug");
     await page.getByLabel("Rating").selectOption("3");

@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.0.0 (in progress): more places
+
+- 32 more destinations (50 in total) and 31 more sample stays.
+- `npm run seed:places` adds missing destinations and stays to an existing database without changing or removing anything.
+- New destination photos come from Wikimedia Commons and show their credit on the destination page.
+
 ## v2.0.0 (in progress): Phase 11, testing, security and performance
 
 - Fixed: a signed-in user could crash the server through the live connection.

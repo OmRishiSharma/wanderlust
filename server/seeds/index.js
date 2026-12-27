@@ -14,6 +14,7 @@ const { geocode } = require("../src/services/geocode");
 const { data: baseListings } = require("./data");
 const C = require("./content");
 const { seedDestinations } = require("./destinations");
+const { addStays } = require("./moreStays");
 const Destination = require("../src/modules/destinations/destination.model");
 const DestinationReview = require("../src/modules/destinations/destinationReview.model");
 
@@ -242,6 +243,7 @@ async function main() {
     await User.updateOne({ _id: demoGuest._id }, { $set: { favourites: shuffle(fresh).slice(0, 4).map((l) => l._id) } });
     console.log(`Created ${upcoming} upcoming bookings.`);
 
+    console.log(`Added ${await addStays()} more stays.`);
     console.log(`Destination guide: ${await seedDestinations()} destinations.`);
     await seedDestinationReviews(guests);
 

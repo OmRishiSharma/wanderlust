@@ -123,6 +123,7 @@ async function detail(slug, user) {
             description: d.description,
             localCurrency: countryCurrency[d.country] || null,
             images: d.images.map((i) => i.url),
+            credits: d.images.filter((i) => i.credit).map((i) => ({ text: i.credit, url: i.creditUrl })),
             attractions: (d.attractions || []).map((a) => ({ ...point(a), rating: null, ratings: 0, myRating: null, ...ratings[a.name] })),
             travelTips: d.travelTips || [],
             expenses: e.stay === undefined ? null : { stay: e.stay, food: e.food, transport: e.transport, activities: e.activities },

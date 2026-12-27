@@ -8,7 +8,7 @@ const destinationSchema = new mongoose.Schema(
         country: { type: String, required: true, trim: true },
         region: { type: String, trim: true },
         description: { type: String, required: true, trim: true, maxlength: 4000 },
-        images: [{ _id: false, url: { type: String, required: true }, filename: String }],
+        images: [{ _id: false, url: { type: String, required: true }, filename: String, credit: String, creditUrl: String }],
         geometry: point,
         attractions: [{ _id: false, name: { type: String, required: true }, note: String, geometry: point }],
         city: { type: String, trim: true, maxlength: 80 },

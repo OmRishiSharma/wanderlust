@@ -26,9 +26,9 @@ test("seeding twice does not duplicate destinations", async (t) => {
 test("search, tag filter and sorting; bad input is rejected", async (t) => {
     if (h.skip(t)) return;
     const names = async (qs) => json(await c.get(`/api/v1/destinations${qs}`)).destinations.map((d) => d.name);
-    assert.deepEqual(await names("?q=japan"), ["Kyoto"]);
+    assert.deepEqual(await names("?q=japan"), ["Kyoto", "Tokyo"]);
     assert.ok((await names("?tag=beach")).includes("Goa"));
-    assert.equal((await names("?sort=cost_asc"))[0], "Manali");
+    assert.equal((await names("?sort=cost_asc"))[0], "Hampi");
     assert.equal((await names("?limit=3")).length, 3);
     assert.deepEqual(await names("?q=.*"), []);
     assert.equal((await c.get("/api/v1/destinations?sort=drop")).status, 400);

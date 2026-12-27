@@ -10,6 +10,7 @@
     "seed": "node seeds/index.js",
     "seed:fast": "node seeds/index.js --no-geocode",
     "seed:destinations": "node seeds/destinations.js",
+    "seed:places": "node seeds/destinations.js && node seeds/moreStays.js",
     "make-admin": "node scripts/make-admin.js",
     "test": "node --test --test-concurrency=1 \"tests/*.test.js\"",
     "migrate:slots": "node seeds/backfill-slots.js",

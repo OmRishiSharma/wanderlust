@@ -59,8 +59,9 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for routes, data model and request flow, 
 ```bash
 npm install
 cp .env.example .env      # set MONGO_URL and SESSION_SECRET (see below)
-npm run seed              # 37 stays, 21 demo users, 100+ reviews, upcoming bookings
+npm run seed              # EMPTY databases only: resets listings, reviews and bookings with demo data
 npm run seed:destinations # destination guide only; safe to run on existing data
+npm run seed:places       # destinations plus extra stays; only adds what is missing
 npm run make-admin -- you@example.com   # give your account the admin role
 npm run dev               # pages on http://localhost:8080, React on http://localhost:5173/app/
 ```

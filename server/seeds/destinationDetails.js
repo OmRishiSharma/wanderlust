@@ -58,3 +58,5 @@ module.exports = {
         tips: ["The sun is strong; use sunscreen.", "Swim between the flags on surf beaches.", "Declare food and outdoor gear at the border."],
         nearby: [["Rangitoto", "Climb a young volcano", 174.86, -36.787], ["Hobbiton", "Film set near Matamata", 175.683, -37.872], ["Waitomo", "Glow-worm caves", 175.11, -38.261]] },
 };
+
+Object.assign(module.exports, require("./morePlaces").details);

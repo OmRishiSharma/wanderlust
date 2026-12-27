@@ -222,5 +222,5 @@ test("pagination controls work with the keyboard and show the current page", asy
     await expect(page.locator('.pagination [aria-current="page"]')).toHaveText("2");
     await expect(page.locator('link[rel="prev"]')).toHaveAttribute("href", /\/listings$/);
     await page.goto("/listings?page=999");
-    await expect(page).toHaveURL(/page=4$/); // 301 to the last real page
+    await expect(page).toHaveURL(/page=5$/); // 301 to the last real page
 });

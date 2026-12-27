@@ -70,9 +70,9 @@ test("destinations on a map, then weather, currency and sights on a guide", asyn
     await page.goto("/app/explore");
     await page.getByRole("button", { name: "Map", exact: true }).click();
     const map = page.getByRole("region", { name: "Map of destinations" });
-    await expect(map.locator(".leaflet-marker-icon")).toHaveCount(18);
+    await expect(map.locator(".leaflet-marker-icon")).toHaveCount(50);
     await page.getByLabel("Country").selectOption("India");
-    await expect(map.locator(".leaflet-marker-icon")).toHaveCount(4);
+    await expect(map.locator(".leaflet-marker-icon")).toHaveCount(20);
     await map.getByRole("button", { name: /Jaipur, India/ }).click();
     await expect(map.getByRole("link", { name: "Open guide" })).toBeVisible();
     await audit(page);

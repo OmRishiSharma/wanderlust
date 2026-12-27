@@ -3,6 +3,7 @@
 const { connect, mongoose } = require("../src/db/connection");
 const Destination = require("../src/modules/destinations/destination.model");
 const DETAILS = require("./destinationDetails");
+const MORE = require("./morePlaces");
 
 const photo = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1600&q=70`;
 
@@ -65,6 +66,8 @@ const DATA = [
         [["Sky Tower", "The whole isthmus at once", 174.762, -36.848], ["Waiheke Island", "Vineyards a ferry ride away", 175.1, -36.8], ["Mount Eden", "A grassy crater near the centre", 174.764, -36.877], ["Piha", "Black-sand surf beach", 174.47, -36.954]]],
 ];
 
+DATA.push(...MORE.rows);
+
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 function details(slug) {
@@ -90,7 +93,7 @@ async function seedDestinations() {
                         rank: i + 1,
                         ...details(slugify(name)),
                         currency: "INR",
-                        images: [{ url: photo(photoId) }],
+                        images: [typeof photoId === "string" ? { url: photo(photoId) } : photoId], // newer rows carry their own credit
                         geometry: { type: "Point", coordinates },
                         attractions: spots.map(([title, note, lng, lat]) => ({ name: title, note, geometry: { type: "Point", coordinates: [lng, lat] } })),
                     },

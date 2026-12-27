@@ -121,6 +121,16 @@ function Destination({ data: { destination: d, stays, reviews, reviewed, similar
                             </li>
                         ))}
                     </ul>
+                    {d.credits?.length > 0 && (
+                        <p className="muted small">
+                            Photo:{" "}
+                            {d.credits.map((c) => (
+                                <a key={c.url} href={c.url} target="_blank" rel="noreferrer">
+                                    {c.text}
+                                </a>
+                            ))}
+                        </p>
+                    )}
                 </section>
 
                 {d.travelTips.length > 0 && (

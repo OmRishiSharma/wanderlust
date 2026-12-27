@@ -8,7 +8,7 @@ test.skip(!fs.existsSync(path.join(__dirname, "..", "client", "dist", "index.htm
 
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpXNwAAAABJRU5ErkJggg==", "base64");
 // photos from other sites would make the numbers depend on the network
-const stubPhotos = (page) => page.route(/images\.unsplash\.com|arcgisonline\.com/, (r) => r.fulfill({ contentType: "image/png", body: PIXEL }));
+const stubPhotos = (page) => page.route(/images\.unsplash\.com|wikimedia\.org|arcgisonline\.com/, (r) => r.fulfill({ contentType: "image/png", body: PIXEL }));
 
 for (const url of ["/app/", "/app/explore", "/app/destinations/goa", "/app/community"]) {
     test(`${url} stays within its load budget on a phone`, async ({ page }) => {

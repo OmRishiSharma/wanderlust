@@ -21,8 +21,15 @@ export function monthRanges(months = []) {
         .join(", ");
 }
 
-// Ask Unsplash for the width we need; other hosts are returned unchanged.
+// Wikimedia only serves a fixed set of thumbnail widths.
+const WIKIMEDIA_WIDTHS = [330, 500, 960, 1280];
+
+// Ask the photo host for the width we need; other hosts are returned unchanged.
 export function sized(url, width) {
+    if (/^https:\/\/(thumb|upload)\.wikimedia\.org\//.test(url || "")) {
+        const step = WIKIMEDIA_WIDTHS.find((w) => w >= width) || WIKIMEDIA_WIDTHS.at(-1);
+        return url.replace(/\/\d+px-/, `/${step}px-`);
+    }
     if (!url || !url.startsWith("https://images.unsplash.com/")) return url;
     const u = new URL(url);
     u.searchParams.set("w", width);
