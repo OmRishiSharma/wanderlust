@@ -34,6 +34,35 @@
         $$("details.user-menu[open]").forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute("open"); });
     });
 
+    /* ---- Password fields: an eye button to see what was typed -------------- */
+    $$('input[type="password"]').forEach(function (input) {
+        var box = document.createElement("div");
+        var eye = document.createElement("button");
+        var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        box.className = "pw";
+        eye.type = "button";
+        eye.className = "pw-eye";
+        svg.setAttribute("class", "icon");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("aria-hidden", "true");
+        svg.appendChild(path);
+        eye.appendChild(svg);
+        function show(visible) {
+            input.type = visible ? "text" : "password";
+            eye.setAttribute("aria-label", visible ? "Hide password" : "Show password");
+            eye.title = eye.getAttribute("aria-label");
+            path.setAttribute("d", visible ? "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 4l16 16" : "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z");
+        }
+        show(false);
+        eye.addEventListener("click", function () { show(input.type === "password"); });
+        var focused = document.activeElement === input;
+        input.parentNode.insertBefore(box, input);
+        box.appendChild(input);
+        box.appendChild(eye);
+        if (focused) input.focus();
+    });
+
     /* ---- Toasts ------------------------------------------------------------- */
     function dismiss(toast) {
         if (!toast || toast.classList.contains("is-leaving")) return;

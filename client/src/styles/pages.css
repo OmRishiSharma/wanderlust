@@ -82,6 +82,62 @@
     letter-spacing: 0.16em;
     text-transform: uppercase;
 }
+/* Home slideshow: photos and titles change together. */
+.hero > .slide {
+    opacity: 0;
+    transition: opacity 0.6s ease;
+}
+.hero > .slide.active {
+    opacity: 1;
+}
+.hero-titles {
+    display: grid;
+}
+.hero-titles span {
+    grid-area: 1 / 1;
+    align-self: end;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.4s ease, visibility 0.4s;
+}
+.hero-titles span.active {
+    visibility: visible;
+    opacity: 1;
+}
+@media (max-width: 40rem) {
+    .hero h1.hero-titles {
+        max-width: none;
+        font-size: clamp(1.75rem, 9vw, 2.25rem);
+    }
+}
+.hero-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--s-1);
+    margin-top: var(--s-3);
+}
+.hero-controls button {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+}
+.hero-dot::before {
+    content: "";
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.5);
+}
+.hero-dot[aria-current]::before {
+    width: 1.5rem;
+    background: #fff;
+}
 .hero-short {
     min-height: 24rem;
     padding-bottom: var(--s-6);
@@ -334,9 +390,6 @@ blockquote {
 .gallery li:first-child:nth-last-child(4) + li {
     grid-column: span 2;
 }
-.workspace .chips {
-    margin-bottom: var(--s-3);
-}
 .filters ~ [role="status"] {
     margin-block: var(--s-4) var(--s-3);
 }
@@ -487,56 +540,6 @@ td {
     text-align: right;
 }
 
-/* Assistant ----------------------------------------------------------------- */
-.workspace {
-    display: grid;
-    gap: var(--s-4);
-    align-items: start;
-}
-.workspace h2 {
-    font-size: var(--fs-lg);
-}
-.workspace .map {
-    height: 18rem;
-}
-@media (min-width: 64rem) {
-    .workspace {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 0.8fr);
-    }
-}
-.messages {
-    max-height: 22rem;
-    overflow-y: auto;
-    margin-bottom: var(--s-3);
-}
-.messages ol {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-.message {
-    max-width: 92%;
-    padding: var(--s-2) var(--s-3);
-    border-radius: var(--r-md);
-    background: var(--surface-2);
-    font-size: var(--fs-sm);
-    animation: rise 220ms var(--ease);
-}
-.message.you {
-    align-self: flex-end;
-    background: var(--brand-soft);
-}
-.composer {
-    display: flex;
-    gap: var(--s-2);
-    margin-top: var(--s-3);
-}
-.composer .btn {
-    padding-inline: var(--s-4);
-}
 .context-facts dd {
     margin: 0 0 var(--s-2);
 }
@@ -920,21 +923,70 @@ legend {
     }
 }
 
-/* WanderAI workspace --------------------------------------------------------- */
-.workspace > * {
+/* WanderAI workspace ---------------------------------------------------------
+   Wide screens: an app-like frame that fits the window; each column scrolls by itself.
+   Narrow screens: one column, the chat first. */
+.page.assistant-page {
+    padding-block: var(--s-5) var(--s-4);
+}
+.assistant-page > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-4);
+    margin-bottom: var(--s-4);
+}
+.assistant-page > header h1 {
+    margin: 0;
+    font-size: var(--fs-xl);
+}
+.assistant-page > header .eyebrow {
+    margin: 0;
+}
+.workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-4);
+}
+.workspace > .panel {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
+    min-height: 0;
+    padding: var(--s-4);
 }
-@media (min-width: 64rem) {
-    .workspace {
-        grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.2fr) minmax(0, 1.1fr);
-    }
+.workspace h2 {
+    margin: 0;
+    font-size: var(--fs-lg);
 }
+.workspace .map {
+    height: 15rem;
+    flex: none;
+}
+.workspace .chat {
+    order: -2;
+    height: min(40rem, calc(100dvh - var(--nav-h) - 2rem));
+    min-height: 26rem;
+}
+.workspace .preview {
+    order: -1;
+    scroll-margin-top: calc(var(--nav-h) + var(--s-3));
+}
+
 .history ul {
     max-height: 14rem;
     overflow-y: auto;
     margin: var(--s-3) 0 0;
     padding: 0;
     list-style: none;
+}
+.history h2 {
+    margin-bottom: var(--s-3);
+}
+.history .btn {
+    flex: none;
+    width: 100%;
+    white-space: nowrap;
 }
 .history li {
     display: flex;
@@ -944,7 +996,7 @@ legend {
 .history-item {
     flex: 1;
     min-width: 0;
-    min-height: 2.75rem;
+    min-height: 2.5rem;
     padding: var(--s-2);
     overflow: hidden;
     border: 0;
@@ -958,13 +1010,190 @@ legend {
     white-space: nowrap;
     cursor: pointer;
 }
+.history-item:hover {
+    background: var(--surface-2);
+}
 .history-item[aria-current="true"] {
     background: var(--brand-soft);
     font-weight: 600;
 }
 .history .icon-btn {
+    width: 2rem;
+    height: 2rem;
     border: 0;
+    background: none;
+    color: var(--muted);
 }
+
+.chat-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-4);
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--border);
+}
+.chat-head .field {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin: 0;
+    min-width: 0;
+}
+.chat-head .field label {
+    color: var(--muted);
+    font-weight: 500;
+    white-space: nowrap;
+}
+.chat-head .field select {
+    min-width: 0;
+    max-width: 12rem;
+    min-height: 2.25rem;
+    padding-block: var(--s-1);
+    font-size: var(--fs-sm);
+}
+.messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--s-4) var(--s-1);
+}
+.messages ol {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.message {
+    align-self: flex-start;
+    max-width: 85%;
+    padding: var(--s-3) var(--s-4);
+    border-radius: 18px 18px 18px 4px;
+    background: var(--surface-2);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    animation: rise 220ms var(--ease);
+}
+.message.you {
+    align-self: flex-end;
+    border-radius: 18px 18px 4px 18px;
+    background: var(--brand-soft);
+}
+/* large choices in an empty chat, one slim scrolling row afterwards */
+.workspace .suggestions {
+    display: flex;
+    flex: none;
+    flex-wrap: nowrap;
+    gap: var(--s-2);
+    margin: 0;
+    padding: var(--s-1) var(--s-1) var(--s-3);
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+.suggestions li {
+    flex: none;
+}
+.suggestions .chip {
+    white-space: nowrap;
+}
+.workspace .suggestions.starter {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    overflow: visible;
+}
+.suggestions.starter .chip {
+    width: 100%;
+    height: 100%;
+    justify-content: flex-start;
+    border-radius: var(--r-md);
+    text-align: left;
+    white-space: normal;
+}
+.composer {
+    display: flex;
+    gap: var(--s-2);
+}
+.composer .input {
+    border-radius: var(--r-full);
+    padding-inline: var(--s-4);
+}
+.composer .btn {
+    flex: none;
+    width: 2.75rem;
+    padding: 0;
+}
+.chat .fine-print {
+    margin: var(--s-2) 0 0;
+    color: var(--muted);
+    font-size: var(--fs-xs);
+    line-height: 1.45;
+    text-align: center;
+}
+
+.preview-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--s-3);
+    min-height: 0;
+    padding-top: var(--s-3);
+}
+.preview-body > * {
+    margin-block: 0;
+}
+.preview-body h3 {
+    margin-bottom: 0;
+}
+.preview .chips .chip {
+    min-height: 2rem;
+}
+.save-trip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3);
+}
+.save-trip > * {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+.save-trip input {
+    min-width: 0;
+}
+.save-trip > .field {
+    grid-column: auto;
+}
+.save-trip > .field:last-of-type {
+    grid-column: 1 / -1;
+}
+
+@media (min-width: 64rem) {
+    .workspace {
+        grid-template-columns: 14rem minmax(0, 1.15fr) minmax(0, 1fr);
+        height: clamp(34rem, calc(100dvh - var(--nav-h) - 7rem), 52rem);
+    }
+    .workspace .chat,
+    .workspace .preview {
+        order: 0;
+        height: auto;
+        min-height: 0;
+    }
+    .history ul {
+        flex: 1;
+        min-height: 0;
+        max-height: none;
+    }
+    .preview-body {
+        overflow-y: auto;
+        padding-right: var(--s-2);
+    }
+    .preview-body > * {
+        flex: none;
+    }
+}
+
 .message {
     white-space: pre-line;
     overflow-wrap: anywhere;
@@ -1011,7 +1240,6 @@ legend {
     margin-left: var(--s-2);
 }
 .save-trip {
-    margin-top: var(--s-4);
     padding-top: var(--s-4);
     border-top: 1px solid var(--border);
 }
@@ -1035,10 +1263,6 @@ legend {
     gap: var(--s-2);
     align-items: center;
     min-height: 2rem;
-}
-
-.assistant-page > header {
-    margin-bottom: var(--s-4);
 }
 
 /* Maps and travel tools ------------------------------------------------------ */
@@ -1420,4 +1644,94 @@ label.checks {
 /* The footer starts below the screen, so it does not jump while a page loads. */
 #main {
     min-height: calc(100vh - var(--nav-h));
+}
+
+/* WanderAI on phones: smaller text, so the whole chat fits in one screen.
+   The text box stays at 16px: iPhones zoom the page in on anything smaller. */
+@media screen and (max-width: 40rem) {
+    .page.assistant-page {
+        padding-block: var(--s-2) var(--s-4);
+    }
+    .assistant-page > header {
+        margin-bottom: var(--s-2);
+    }
+    .assistant-page > header h1 {
+        font-size: 1.2rem;
+    }
+    .assistant-page > header .eyebrow {
+        display: none;
+    }
+    .workspace {
+        gap: var(--s-3);
+    }
+    .workspace > .panel {
+        padding: var(--s-3);
+        border-radius: var(--r-md);
+    }
+    .workspace h2 {
+        font-size: 1rem;
+    }
+    .workspace .chat {
+        height: calc(100dvh - var(--nav-h) - 3.75rem);
+        min-height: 24rem;
+        scroll-margin-top: calc(var(--nav-h) + var(--s-2));
+    }
+    .chat-head {
+        flex-wrap: nowrap;
+        gap: var(--s-2);
+        padding-bottom: var(--s-2);
+    }
+    /* the label is still read out; "No particular trip" says enough on screen */
+    .chat-head .field label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    .chat-head .field select {
+        max-width: 11rem;
+        min-height: 2rem;
+        font-size: 0.8rem;
+    }
+    .messages {
+        padding-block: var(--s-3);
+    }
+    .messages ol {
+        gap: var(--s-2);
+    }
+    .message {
+        max-width: 90%;
+        padding: var(--s-2) var(--s-3);
+        font-size: 0.8rem;
+        line-height: 1.5;
+    }
+    .message .chip,
+    .suggestions .chip {
+        min-height: 2rem;
+        padding: var(--s-1) var(--s-3);
+        font-size: 0.75rem;
+        line-height: 1.3;
+    }
+    .workspace .suggestions {
+        padding-bottom: var(--s-2);
+    }
+    .workspace .suggestions.starter {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.375rem;
+    }
+    .composer .input {
+        padding-inline: var(--s-3);
+    }
+    .chat .fine-print {
+        margin-top: 0.375rem;
+        font-size: 0.65rem;
+        line-height: 1.4;
+    }
+    .preview-body {
+        font-size: 0.85rem;
+    }
+    .preview-body h3 {
+        font-size: 1rem;
+    }
 }

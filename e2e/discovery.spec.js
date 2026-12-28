@@ -57,7 +57,7 @@ test("save from a card, then review a place and delete the review", async ({ pag
     const name = `trip_${Date.now()}`;
     await page.getByLabel("Username").fill(name);
     await page.getByLabel("Email").fill(`${name}@example.com`);
-    await page.getByLabel("Password").fill(PASSWORD);
+    await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
     await page.getByRole("button", { name: "Sign up" }).click();
     await expect(page).toHaveURL(/\/app\/explore$/); // back where they were
 

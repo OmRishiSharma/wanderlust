@@ -28,7 +28,7 @@ async function register(page, prefix) {
     await page.goto("/app/register");
     await page.getByLabel("Username").fill(name);
     await page.getByLabel("Email").fill(`${name}@example.com`);
-    await page.getByLabel("Password").fill(PASSWORD);
+    await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
     await page.getByRole("button", { name: "Sign up" }).click();
     await expect(page.getByLabel("Account menu")).toBeVisible();
     return name;
@@ -91,7 +91,7 @@ test("write with photos, follow, like, comment, report, and an admin removes it"
     const admin = await adminContext.newPage();
     await admin.goto("/app/login");
     await admin.getByLabel("Username").fill("admin");
-    await admin.getByLabel("Password").fill(PASSWORD);
+    await admin.getByLabel("Password", { exact: true }).fill(PASSWORD);
     await admin.getByRole("button", { name: "Log in" }).click();
     await expect(admin.getByLabel("Account menu")).toBeVisible();
     await admin.goto("/app/admin");

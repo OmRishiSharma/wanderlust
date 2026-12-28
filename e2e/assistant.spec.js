@@ -33,7 +33,7 @@ test("plan with WanderAI, save the trip, then change its second day", async ({ p
     await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
     await page.getByLabel("Username").fill(name);
     await page.getByLabel("Email").fill(`${name}@example.com`);
-    await page.getByLabel("Password").fill(PASSWORD);
+    await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
     await page.getByRole("button", { name: "Sign up" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Plan a trip" })).toBeVisible();
 

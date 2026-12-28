@@ -95,7 +95,7 @@ test("a trip: find places, see the route, use the quicker order", async ({ page 
     await page.goto("/app/register");
     await page.getByLabel("Username").fill(name);
     await page.getByLabel("Email").fill(`${name}@example.com`);
-    await page.getByLabel("Password").fill(PASSWORD);
+    await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
     await page.getByRole("button", { name: "Sign up" }).click();
     await expect(page.getByLabel("Account menu")).toBeVisible();
 

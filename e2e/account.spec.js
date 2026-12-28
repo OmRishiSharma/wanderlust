@@ -14,7 +14,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 async function signIn(page, username, password = PASSWORD) {
     await page.goto("/app/login");
     await page.getByLabel("Username or email").fill(username);
-    await page.getByLabel("Password").fill(password);
+    await page.getByLabel("Password", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Log in" }).click();
     await expect(page.getByRole("heading", { name: /^Welcome/ })).toBeVisible();
 }
@@ -57,7 +57,7 @@ test("edit profile and photo, then change the password", async ({ page }) => {
     await page.goto("/app/register");
     await page.getByLabel("Username").fill(name);
     await page.getByLabel("Email").fill(`${name}@example.com`);
-    await page.getByLabel("Password").fill(PASSWORD);
+    await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
     await page.getByRole("button", { name: "Sign up" }).click();
     await expect(page.getByText("Your email address is not verified yet.")).toBeVisible();
 
@@ -80,8 +80,8 @@ test("edit profile and photo, then change the password", async ({ page }) => {
     await expect(page.getByRole("heading", { name: "Picked for you" })).toBeVisible();
 
     await page.goto("/app/settings");
-    await page.getByLabel("Current password").fill(PASSWORD);
-    await page.getByLabel("New password").fill("Changed#Pass99");
+    await page.getByLabel("Current password", { exact: true }).fill(PASSWORD);
+    await page.getByLabel("New password", { exact: true }).fill("Changed#Pass99");
     await page.getByRole("button", { name: "Change password" }).click();
     await expect(page.getByText("Password changed.", { exact: false })).toBeVisible();
     await openAccount(page);

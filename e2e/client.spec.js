@@ -19,7 +19,7 @@ test("React app: protected route, sign up, deep link, log out, log in", async ({
     await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
     await page.getByLabel("Username").fill(name);
     await page.getByLabel("Email").fill(`${name}@example.com`);
-    await page.getByLabel("Password").fill("Sup3rSecret#pw");
+    await page.getByLabel("Password", { exact: true }).fill("Sup3rSecret#pw");
     await page.getByRole("button", { name: "Sign up" }).click();
     await expect(page.getByRole("heading", { name: `Welcome, ${name}` })).toBeVisible();
 
@@ -30,7 +30,7 @@ test("React app: protected route, sign up, deep link, log out, log in", async ({
     await page.getByRole("button", { name: "Log out" }).click();
     await page.getByRole("link", { name: "Log in" }).click();
     await page.getByLabel("Username or email").fill(name);
-    await page.getByLabel("Password").fill("Sup3rSecret#pw");
+    await page.getByLabel("Password", { exact: true }).fill("Sup3rSecret#pw");
     await page.getByRole("button", { name: "Log in" }).click();
     await expect(page.getByRole("heading", { name: `Welcome, ${name}` })).toBeVisible();
 

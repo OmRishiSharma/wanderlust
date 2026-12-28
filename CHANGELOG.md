@@ -1,5 +1,12 @@
 # Changelog
 
+## Home slideshow and interface fixes
+
+- The home banner is a four-slide show; photo and title change every 2 seconds, and clicking a dot keeps that slide.
+- WanderAI has a tidier workspace on desktop and fits small phone screens.
+- Password boxes have a show/hide button.
+- Fixed: the footer lost its name on phones, and the large logo on the log in and sign up pages was unstyled.
+
 ## One home page
 
 - `/` now opens the React home page; the old stays home page is removed (stays search stays at `/listings`).

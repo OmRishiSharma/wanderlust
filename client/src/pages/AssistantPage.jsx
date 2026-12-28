@@ -51,6 +51,7 @@ function Workspace({ status, initial, trips }) {
     const notify = useToast();
     const log = useRef(null);
     const asked = useRef(false);
+    const previewPanel = useRef(null);
 
     const messages = chat?.messages || [];
     const preview = messages.find((m) => m.id === shown) || messages.findLast((m) => m.data);
@@ -58,6 +59,17 @@ function Workspace({ status, initial, trips }) {
     useEffect(() => {
         log.current?.scrollTo?.({ top: log.current.scrollHeight });
     }, [chat, pending]);
+
+    // a new or newly picked plan is read from its top
+    useEffect(() => {
+        previewPanel.current?.querySelector(".preview-body")?.scrollTo?.({ top: 0 });
+    }, [preview?.id]);
+
+    function show(id) {
+        setShown(id);
+        // on narrow screens the preview sits below the chat
+        if (window.matchMedia?.("(max-width: 63.99rem)").matches) previewPanel.current?.scrollIntoView({ block: "start" });
+    }
 
     async function send(text) {
         const clean = text.trim();
@@ -160,15 +172,17 @@ function Workspace({ status, initial, trips }) {
                 </aside>
 
                 <section className="panel chat" aria-labelledby="chat-title">
-                    <h2 id="chat-title">Chat</h2>
-                    <SelectField label="Talk about a saved trip" value={tripId} onChange={(e) => setTripId(e.target.value)}>
-                        <option value="">No particular trip</option>
-                        {trips.map((t) => (
-                            <option key={t.id} value={t.id}>
-                                {t.title}
-                            </option>
-                        ))}
-                    </SelectField>
+                    <div className="chat-head">
+                        <h2 id="chat-title">Chat</h2>
+                        <SelectField label="Talk about a saved trip" value={tripId} onChange={(e) => setTripId(e.target.value)}>
+                            <option value="">No particular trip</option>
+                            {trips.map((t) => (
+                                <option key={t.id} value={t.id}>
+                                    {t.title}
+                                </option>
+                            ))}
+                        </SelectField>
+                    </div>
                     <div className="messages" role="log" aria-label="Conversation" tabIndex={0} ref={log}>
                         <ol>
                             {messages.length === 0 && !pending && (
@@ -179,7 +193,7 @@ function Workspace({ status, initial, trips }) {
                                     <span className="sr-only">{m.role === "user" ? "You: " : "WanderAI: "}</span>
                                     {m.text}
                                     {m.data && (
-                                        <button type="button" className="chip" aria-pressed={preview?.id === m.id} onClick={() => setShown(m.id)}>
+                                        <button type="button" className="chip" aria-pressed={preview?.id === m.id} onClick={() => show(m.id)}>
                                             View {PREVIEW_TITLES[m.data.kind].toLowerCase()}
                                         </button>
                                     )}
@@ -199,7 +213,7 @@ function Workspace({ status, initial, trips }) {
                         </ol>
                     </div>
                     <Alert>{error}</Alert>
-                    <ul className="chips" aria-label="Suggestions">
+                    <ul className={`chips suggestions${messages.length === 0 && !pending ? " starter" : ""}`} aria-label="Suggestions">
                         {(tripId ? TRIP_PROMPTS : GENERAL_PROMPTS).map((s) => (
                             <li key={s}>
                                 <button type="button" className="chip" onClick={() => send(s)} disabled={Boolean(pending)}>
@@ -218,22 +232,25 @@ function Workspace({ status, initial, trips }) {
                         </Button>
                     </form>
                     {status.enabled && (
-                        <p className="muted small">
-                            Your messages and the chosen trip&apos;s plan (not your notes) are sent to Google Gemini. Check important details yourself. {remaining} of{" "}
-                            {status.dailyLimit} AI requests left today.
+                        <p className="fine-print">
+                            {remaining} of {status.dailyLimit} AI requests left today. Your messages and the chosen trip&apos;s plan (not your notes) are sent to Google Gemini. Check
+                            important details yourself.
                         </p>
                     )}
                 </section>
 
-                <section className="panel preview" aria-labelledby="preview-title">
+                <section className="panel preview" aria-labelledby="preview-title" ref={previewPanel}>
                     <h2 id="preview-title">{preview ? PREVIEW_TITLES[preview.data.kind] : "Itinerary preview"}</h2>
-                    {preview ? (
-                        <Preview message={preview} onSave={save} onApply={apply} onPick={send} />
-                    ) : (
-                        <EmptyState title="No plan yet">
-                            <p>Plans, budgets and lists appear here.</p>
-                        </EmptyState>
-                    )}
+                    {/* focusable so the keyboard can scroll a long plan */}
+                    <div className="preview-body" tabIndex={0} role="group" aria-labelledby="preview-title">
+                        {preview ? (
+                            <Preview message={preview} onSave={save} onApply={apply} onPick={send} />
+                        ) : (
+                            <EmptyState title="No plan yet">
+                                <p>Plans, budgets and lists appear here.</p>
+                            </EmptyState>
+                        )}
+                    </div>
                 </section>
             </div>
         </>

@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "react-router";
+import HeroSlideshow from "../components/home/HeroSlideshow.jsx";
 import Button from "../components/ui/Button.jsx";
 import Icon from "../components/ui/Icon.jsx";
 import LoadError from "../components/ui/LoadError.jsx";
@@ -11,9 +12,6 @@ import { SUGGESTIONS } from "../features/ai-assistant/suggestions.js";
 import DestinationCard from "../features/destinations/DestinationCard.jsx";
 import { useFetch } from "../hooks/useFetch.js";
 import { MONTHS, sized } from "../utils/format.js";
-
-const HERO = "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1";
-const heroAt = (w) => `${sized(HERO, w)}&q=65`;
 
 export default function HomePage() {
     const navigate = useNavigate();
@@ -37,14 +35,7 @@ export default function HomePage() {
 
     return (
         <>
-            <section className="hero" aria-labelledby="hero-title">
-                <img src={heroAt(1600)} srcSet={`${heroAt(800)} 800w, ${heroAt(1600)} 1600w, ${heroAt(2400)} 2400w`} sizes="100vw" alt="" fetchPriority="high" />
-                <div className="container">
-                    <p className="hero-kicker">Discover, plan, go</p>
-                    <h1 id="hero-title">Go somewhere that stays with you</h1>
-                    <p>Honest guides, real guest reviews and a plan you can actually follow.</p>
-                </div>
-            </section>
+            <HeroSlideshow />
 
             <form className="search-bar container panel" role="search" aria-label="Find a destination" onSubmit={search}>
                 <SearchBox

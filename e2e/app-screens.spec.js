@@ -19,7 +19,7 @@ const SHOTS = process.env.SHOTS_DIR;
 async function signIn(page) {
     await page.goto("/app/login");
     await page.getByLabel("Username or email").fill("demo_guest");
-    await page.getByLabel("Password").fill(PASSWORD);
+    await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
     await page.getByRole("button", { name: "Log in" }).click();
     await expect(page.getByRole("heading", { name: /^Welcome/ })).toBeVisible();
 }

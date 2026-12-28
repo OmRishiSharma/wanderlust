@@ -45,7 +45,7 @@ test("built files are cached for good and the page itself is not", async ({ page
 test("the keyboard can skip the menu, use a dialog and come back to where it was", async ({ page }) => {
     await page.goto("/app/login");
     await page.getByLabel("Username or email").fill("demo_guest");
-    await page.getByLabel("Password").fill("Wanderlust#123");
+    await page.getByLabel("Password", { exact: true }).fill("Wanderlust#123");
     await page.keyboard.press("Enter");
     await expect(page.getByLabel("Account menu")).toBeVisible();
 
