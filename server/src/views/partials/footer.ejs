@@ -6,30 +6,47 @@
                 <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><use href="#i-logo"/></svg>
                 <span class="brand-text">Wanderlust</span>
             </a>
-            <p>Discover places, plan trips, book stays.</p>
+            <p>Discover places, plan trips and book stays, all in one place.</p>
+            <a class="footer-cta" href="/app/assistant">Plan my next trip <span aria-hidden="true">&rarr;</span></a>
         </div>
         <nav class="footer-links" aria-label="Footer">
             <div>
                 <h2>Discover</h2>
-                <a href="/app/explore">Destinations</a>
-                <a href="/listings">Stays</a>
-                <a href="/app/community">Community</a>
+                <ul>
+                    <li><a href="/app/explore">Destinations</a></li>
+                    <li><a href="/app/assistant">AI trip planner</a></li>
+                    <li><a href="/app/tools">Travel tools</a></li>
+                    <li><a href="/app/community">Travel community</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2>Stays</h2>
+                <ul>
+                    <li><a href="/listings">All stays</a></li>
+                    <li><a href="/listings?category=Beach">Beach stays</a></li>
+                    <li><a href="/listings?category=Mountain">Mountain stays</a></li>
+                    <li><a href="/listings?category=City">City stays</a></li>
+                    <li><a href="/listings?category=Cabin">Cabins</a></li>
+                </ul>
             </div>
             <div>
                 <h2>Your travel</h2>
-                <a href="/app/trips">My trip plans</a>
-                <a href="/trips">My bookings</a>
-                <a href="/listings/new">Become a host</a>
-            </div>
-            <div>
-                <h2>Legal</h2>
-                <a href="/privacy">Privacy</a>
-                <a href="/terms">Terms</a>
+                <ul>
+                    <li><a href="/app/trips">My trip plans</a></li>
+                    <li><a href="/trips">My bookings</a></li>
+                    <li><a href="/favourites">Favourites</a></li>
+                    <li><a href="/listings/new">Become a host</a></li>
+                </ul>
             </div>
         </nav>
     </div>
     <div class="footer-bottom">
         <span>&copy; <%= new Date().getFullYear() %> Wanderlust. A portfolio project.</span>
-        <a href="https://www.exchangerate-api.com" rel="noopener">Rates By Exchange Rate API</a>
+        <ul>
+            <li><a href="/privacy">Privacy</a></li>
+            <li><a href="/terms">Terms</a></li>
+            <li><a href="https://www.exchangerate-api.com" rel="noopener">Rates By Exchange Rate API</a></li>
+            <li><a href="#main">Back to top <span aria-hidden="true">&uarr;</span></a></li>
+        </ul>
     </div>
 </footer>

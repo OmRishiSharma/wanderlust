@@ -30,17 +30,32 @@
 .menu-head { margin: 0 0 0.5rem; padding: 0.5rem 0.75rem 0.75rem; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 0.78rem; line-height: 1.4; }
 .menu-head strong { color: var(--text); font-size: 0.875rem; overflow-wrap: anywhere; }
 
-.footer { margin-top: auto; border-top: 1px solid var(--border); background: var(--surface); }
-.footer-inner, .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; width: min(100% - 2rem, 75rem); margin-inline: auto; }
-.footer-inner { gap: 2rem; padding-block: 2rem; }
-.footer-brand { max-width: 320px; }
-.footer-brand p { margin: 0.75rem 0 0; color: var(--muted); font-size: 0.875rem; }
-.footer-links { display: flex; flex-wrap: wrap; gap: 3rem; }
-.footer-links h2 { margin: 0 0 0.75rem; font: 700 0.875rem var(--font-body); letter-spacing: 0; }
-.footer-links a { display: block; padding: 2px 0; color: var(--muted); font-size: 0.875rem; text-decoration: none; }
-.footer-links a:hover { color: var(--accent-text, var(--accent)); }
-.footer-bottom { gap: 0.5rem; padding-block: 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.78rem; }
-.footer-bottom a { color: inherit; }
+/* The footer is a deep teal band in both themes, so its colours are fixed. */
+main { padding-bottom: 3rem; }
+.footer { margin-top: auto; background: #0a3338; border-top: 3px solid #e8604c; color: #c3d8d6; }
+:root[data-theme="dark"] .footer { background: #08262a; }
+.footer ul { margin: 0; padding: 0; list-style: none; }
+.footer a { color: #c3d8d6; text-decoration: none; }
+.footer a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.footer a:focus-visible { outline: 3px solid #ff9a86; outline-offset: 3px; border-radius: 4px; }
+.footer-inner, .footer-bottom { width: min(100% - 2rem, 75rem); margin-inline: auto; }
+.footer-inner { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr); gap: 3rem; padding-block: 3.5rem 3rem; }
+.footer .brand, .footer .brand:hover { color: #fff; text-decoration: none; }
+.footer-brand p { max-width: 30ch; margin: 1rem 0 1.5rem; font-size: 1rem; line-height: 1.6; }
+.footer a.footer-cta { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1.25rem; border-radius: 999px; background: #f4836e; color: #22100c; font-size: 0.9rem; font-weight: 700; }
+.footer a.footer-cta:hover { background: #ff9a86; color: #22100c; text-decoration: none; }
+.footer-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+.footer-links h2 { margin: 0 0 1rem; color: #fff; font: 700 0.78rem var(--font-body); letter-spacing: 0.12em; text-transform: uppercase; }
+.footer-links a { display: inline-block; padding: 0.3rem 0; font-size: 0.93rem; }
+.footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; padding-block: 1.25rem; border-top: 1px solid rgb(255 255 255 / 0.14); font-size: 0.82rem; }
+.footer-bottom ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+.footer-bottom a { display: inline-block; padding: 0.25rem 0; }
+@media (max-width: 52rem) {
+    .footer-inner { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-block: 2.5rem 2rem; }
+}
+@media (max-width: 34rem) {
+    .footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; }
+}
 
 @media (max-width: 64rem) {
     .nav .nav-toggle { display: inline-grid; }
