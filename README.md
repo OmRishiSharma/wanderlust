@@ -112,7 +112,7 @@ Overlap is prevented **atomically by the database**: each booking claims one `Bo
 
 ## Deployment
 
-**Vercel** (current; serves the server-rendered pages, not the React app yet, and cannot hold the live connections used by shared trips): set `MONGO_URL`, **`SESSION_SECRET`**, `BASE_URL`, and (for uploads) `CLOUDINARY_*`; allow Vercel's IPs in Atlas *Network Access*. `vercel.json` rewrites everything to `api/index.js` and sets long cache headers for hashed assets.
+**Vercel** (current; builds the React app and serves it under `/app`, but cannot hold the live connections used by shared trips): set `MONGO_URL`, **`SESSION_SECRET`**, `BASE_URL`, and (for uploads) `CLOUDINARY_*`; allow Vercel's IPs in Atlas *Network Access*. `vercel.json` rewrites everything to `api/index.js` and sets long cache headers for hashed assets.
 **Docker:** `docker build -t wanderlust . && docker run -p 8080:8080 --env-file .env wanderlust`
 **Render:** use `render.yaml`.
 

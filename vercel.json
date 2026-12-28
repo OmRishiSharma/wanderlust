@@ -2,7 +2,7 @@
   "version": 2,
   "functions": {
     "api/index.js": {
-      "includeFiles": "server/{src/views,public}/**",
+      "includeFiles": "{server/src/views,server/public,client/dist}/**",
       "maxDuration": 15
     }
   },
@@ -33,6 +33,6 @@
     }
   ],
   "framework": null,
-  "buildCommand": "",
+  "buildCommand": "npm run build:client",
   "outputDirectory": "server/public"
 }
