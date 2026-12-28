@@ -1,0 +1,57 @@
+/* The header and footer of the whole site. The server pages link this file and the React app
+   imports it, so both sides look the same. --accent-text/--coral/--accent-soft are named
+   differently by the two token sets, hence the fallbacks. */
+.nav { position: sticky; top: 0; z-index: 50; background: var(--surface); border-bottom: 1px solid var(--border); }
+.nav-inner { display: flex; align-items: center; gap: 0.75rem; width: min(100% - 2rem, 75rem); min-height: var(--nav-h); margin-inline: auto; }
+.brand { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text); text-decoration: none; }
+.brand:hover { color: var(--text); }
+.brand-mark { width: 34px; height: 34px; flex: none; }
+.brand-text { display: inline-flex; align-items: baseline; font: 700 1.42rem/1 var(--font-display); letter-spacing: -0.025em; }
+.brand-text::after { content: ""; width: 6px; height: 6px; margin-left: 2px; border-radius: 50%; background: var(--coral, var(--accent)); }
+.nav-links { display: flex; flex: 1; align-items: center; gap: 0.25rem; margin-left: 1rem; }
+.nav-link { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.85rem; border-radius: 999px; color: var(--text); font-size: 0.95rem; font-weight: 600; text-decoration: none; }
+.nav-link:hover, .nav-link.active, .nav-link.is-active { background: var(--surface-2); color: var(--text); }
+.nav-mobile-only { display: none; }
+.nav-actions { display: flex; align-items: center; gap: 0.5rem; margin-left: auto; }
+.nav .btn { min-height: 2.5rem; padding: 0.4rem 1.1rem; border-radius: 999px; font-size: 0.9rem; }
+.nav .icon-btn { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--text); cursor: pointer; }
+.nav .icon-btn:hover { background: var(--surface-2); }
+.nav .nav-toggle { display: none; }
+
+.user-menu { position: relative; }
+.user-menu summary { list-style: none; cursor: pointer; }
+.user-menu summary::-webkit-details-marker { display: none; }
+.avatar-btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+.avatar-btn:hover { background: var(--surface-2); }
+.nav .avatar { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent-soft, var(--brand-soft)); color: var(--accent-text, var(--accent)); font-size: 0.8rem; font-weight: 700; object-fit: cover; }
+.menu-panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; min-width: 220px; margin: 0; padding: 0.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-lg); }
+.menu-panel a, .menu-panel button { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.6rem 0.75rem; border: 0; border-radius: 8px; background: none; color: var(--text); font-size: 0.875rem; font-weight: 500; text-align: left; text-decoration: none; cursor: pointer; }
+.menu-panel a:hover, .menu-panel button:hover { background: var(--surface-2); color: var(--text); }
+.menu-head { margin: 0 0 0.5rem; padding: 0.5rem 0.75rem 0.75rem; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 0.78rem; line-height: 1.4; }
+.menu-head strong { color: var(--text); font-size: 0.875rem; overflow-wrap: anywhere; }
+
+.footer { margin-top: auto; border-top: 1px solid var(--border); background: var(--surface); }
+.footer-inner, .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; width: min(100% - 2rem, 75rem); margin-inline: auto; }
+.footer-inner { gap: 2rem; padding-block: 2rem; }
+.footer-brand { max-width: 320px; }
+.footer-brand p { margin: 0.75rem 0 0; color: var(--muted); font-size: 0.875rem; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 3rem; }
+.footer-links h2 { margin: 0 0 0.75rem; font: 700 0.875rem var(--font-body); letter-spacing: 0; }
+.footer-links a { display: block; padding: 2px 0; color: var(--muted); font-size: 0.875rem; text-decoration: none; }
+.footer-links a:hover { color: var(--accent-text, var(--accent)); }
+.footer-bottom { gap: 0.5rem; padding-block: 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.78rem; }
+.footer-bottom a { color: inherit; }
+
+@media (max-width: 64rem) {
+    .nav .nav-toggle { display: inline-grid; }
+    .nav-auth { display: none; }
+    .nav-links { position: absolute; top: 100%; right: 0; left: 0; display: none; flex-direction: column; align-items: stretch; margin: 0; padding: 0.5rem 1rem 1.25rem; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow-lg); }
+    .nav-links.is-open { display: flex; }
+    .nav-mobile-only { display: inline-flex; }
+}
+@media (max-width: 480px) {
+    .brand-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .currency-btn .cur-code { display: none; }
+    .nav-inner, .nav-actions { gap: 0.25rem; }
+}
+@media print { .nav, .footer { display: none; } }

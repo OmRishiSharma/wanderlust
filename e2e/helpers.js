@@ -7,6 +7,9 @@ async function login(page, username = "demo_guest", next = "/listings") {
     await Promise.all([page.waitForURL((u) => !u.pathname.startsWith("/login")), page.click('form.auth-card button[type="submit"]')]);
 }
 
+// Opens the account dropdown in the header (the same on every page).
+const openAccount = (page) => page.getByLabel("Account menu").click();
+
 // First listing link on /listings, optionally preferring one that matches a filter.
 async function firstListingPath(page, query = "") {
     await page.goto(`/listings${query}`);
@@ -27,4 +30,4 @@ function watch(page) {
     return problems;
 }
 
-module.exports = { PASSWORD, login, firstListingPath, watch };
+module.exports = { PASSWORD, login, openAccount, firstListingPath, watch };

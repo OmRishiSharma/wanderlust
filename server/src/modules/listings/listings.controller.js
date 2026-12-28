@@ -1,7 +1,7 @@
 // HTML listing pages: parse the request, ask listings.service, render.
 const Listing = require("./listing.model");
 const listings = require("./listings.service");
-const { websiteJsonLd, listingJsonLd } = require("./listings.seo");
+const { listingJsonLd } = require("./listings.seo");
 const { parseListingQuery, listingsUrl, needsRedirect, stayQuery, SORT_LABELS } = require("./search");
 const { paginate, pageWindow } = require("../../utils/pagination");
 const { startOfTodayUTC, validateStay } = require("../bookings/booking.rules");
@@ -28,18 +28,6 @@ const toMarker = (l, money) => ({
     rating: l.reviewCount ? l.avgRating : null,
     coords: l.geometry.coordinates, // [lng, lat]
 });
-
-module.exports.home = async (req, res) => {
-    const data = await listings.homeData();
-    res.locals.jsonLd.push(websiteJsonLd(req));
-    res.render("pages/home", {
-        title: "Find your next stay",
-        description: "Wanderlust is a place to discover and book unique stays around the world.",
-        ...data,
-        categories: Listing.CATEGORIES,
-        today: todayIso(),
-    });
-};
 
 // Search / filter / sort / paginate
 module.exports.index = async (req, res) => {

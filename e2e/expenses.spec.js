@@ -27,7 +27,7 @@ test("budget a trip, record and split expenses, keep a receipt, export", async (
     await page.getByLabel("Email").fill(`${name}@example.com`);
     await page.getByLabel("Password").fill(PASSWORD);
     await page.getByRole("button", { name: "Sign up" }).click();
-    await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
+    await expect(page.getByLabel("Account menu")).toBeVisible();
 
     await page.goto("/app/trips/new?destination=manali");
     await page.getByLabel("Trip name").fill("Money trip");

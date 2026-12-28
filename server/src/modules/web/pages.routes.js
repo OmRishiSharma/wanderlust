@@ -2,13 +2,13 @@ const express = require("express");
 const mongoose = require("mongoose");
 const router = express.Router();
 const wrapAsync = require("../../utils/wrapAsync");
-const listings = require("../listings/listings.controller");
 const Listing = require("../listings/listing.model");
 const { sitemapEntries } = require("../listings/listings.service");
 const config = require("../../config");
 const { baseUrl } = require("../../utils/url");
 
-router.get("/", wrapAsync(listings.home));
+// one home page: the React app's
+router.get("/", (req, res) => res.redirect("/app/"));
 
 router.get("/privacy", (req, res) =>
     res.render("pages/privacy", { title: "Privacy policy", description: "How Wanderlust handles your data." })
@@ -52,7 +52,7 @@ router.get(
         const base = baseUrl(req);
         const items = await sitemapEntries();
         const urls = [
-            `<url><loc>${xml(base)}/</loc></url>`,
+            `<url><loc>${xml(base)}/app/</loc></url>`,
             `<url><loc>${xml(base)}/listings</loc></url>`,
             ...Listing.CATEGORIES.map((c) => `<url><loc>${xml(base)}/listings?category=${encodeURIComponent(c)}</loc></url>`),
             ...items.map((l) => `<url><loc>${xml(base)}/listings/${l._id}</loc><lastmod>${l.updatedAt.toISOString()}</lastmod></url>`),

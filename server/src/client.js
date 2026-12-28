@@ -16,7 +16,7 @@ function mount(app, dist = DIST) {
     app.use("/app", express.static(dist, { index: false }));
     // client-side routes (/app/login, /app/dashboard, ...) all load the same page
     app.get(/^\/app(\/.*)?$/, (req, res) => {
-        res.set("X-Robots-Tag", "noindex");
+        if (req.path !== "/app/") res.set("X-Robots-Tag", "noindex"); // only the home page is for search engines
         res.set("Cache-Control", "no-cache");
         res.sendFile(index);
     });

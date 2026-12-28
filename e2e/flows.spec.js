@@ -6,33 +6,29 @@ const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10
 test("content is visible with JavaScript disabled (nothing is hidden waiting for an animation)", async ({ browser }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();
-    await page.goto("/");
-    for (const sel of [".hero-title", ".hero-search", ".cat-tile >> nth=0", ".card >> nth=0", ".step >> nth=0"]) {
-        const opacity = await page.locator(sel).first().evaluate((el) => getComputedStyle(el).opacity);
-        expect(Number(opacity), sel).toBe(1);
-    }
     await page.goto("/listings");
     expect(await page.locator(".card").count()).toBe(12);
     expect(Number(await page.locator(".card").last().evaluate((el) => getComputedStyle(el).opacity))).toBe(1);
     await ctx.close();
 });
 
-test("with JS: above-the-fold is visible immediately and below-the-fold content still appears (fail-safe)", async ({ page }) => {
+test("there is one home page, and it has the same header as the stays pages", async ({ page }) => {
+    const header = async () => ({
+        brand: await page.locator(".nav .brand").innerText(),
+        links: await page.locator("#nav-menu .nav-link:visible").allInnerTexts(),
+        height: (await page.locator("header.nav").boundingBox()).height,
+    });
     await page.goto("/");
-    expect(Number(await page.locator(".hero-title").evaluate((el) => getComputedStyle(el).opacity))).toBe(1);
-    await page.locator(".cta").scrollIntoViewIfNeeded();
-    await expect(page.locator(".cta")).toHaveCSS("opacity", "1", { timeout: 4000 });
+    await expect(page).toHaveURL(/\/app\/$/);
+    await expect(page.locator(".nav .brand")).toBeVisible();
+    const home = await header();
+    await page.goto("/listings");
+    expect(await header()).toEqual(home);
 });
 
-test("hero search with dates + guests → results → listing booking box is pre-filled", async ({ page }) => {
-    await login(page, "demo_guest", "/");
-    await page.goto("/");
-    await page.fill('.hero-search input[name="q"]', "beach");
-    await page.fill('.hero-search input[name="checkIn"]', day(40));
-    await page.fill('.hero-search input[name="checkOut"]', day(43));
-    await page.fill('.hero-search input[name="guests"]', "2");
-    await page.click(".hs-btn");
-    await expect(page).toHaveURL(new RegExp(`/listings\\?q=beach&checkIn=${day(40)}&checkOut=${day(43)}&guests=2`));
+test("search with dates + guests → results → listing booking box is pre-filled", async ({ page }) => {
+    await login(page, "demo_guest", "/listings");
+    await page.goto(`/listings?q=beach&checkIn=${day(40)}&checkOut=${day(43)}&guests=2`);
     await expect(page.locator(".filters")).toBeVisible(); // filters are open because some are active
     const href = await page.locator(".card-body").first().getAttribute("href");
     expect(href).toContain(`checkIn=${day(40)}`);
@@ -205,7 +201,7 @@ test("currency switcher converts prices without a reload mismatch and persists",
 });
 
 test("dark mode persists and has no flash (theme set before first paint)", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/listings");
     await page.click("[data-theme-toggle]");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await page.reload();

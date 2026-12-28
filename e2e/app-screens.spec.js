@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const { test, expect } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
-const { PASSWORD, watch } = require("./helpers");
+const { PASSWORD, watch, openAccount } = require("./helpers");
 
 test.skip(!fs.existsSync(path.join(__dirname, "..", "client", "dist", "index.html")), "run `npm run build:client` first");
 
@@ -84,6 +84,7 @@ test("search from the home page, save a destination and see it on the dashboard"
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();
 
+    await openAccount(page);
     await page.getByRole("link", { name: "Dashboard" }).click();
     await expect(page.getByRole("region", { name: "Saved places" }).getByRole("link", { name: "Kyoto" })).toBeVisible();
     expect(problems, problems.join("\n")).toEqual([]);
@@ -92,8 +93,8 @@ test("search from the home page, save a destination and see it on the dashboard"
 test("the mobile menu opens WanderAI and closes itself", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 700 });
     await signIn(page);
-    await page.getByRole("button", { name: "Menu" }).click();
+    await page.getByRole("button", { name: "Open menu" }).click();
     await page.getByRole("link", { name: "WanderAI", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByRole("button", { name: "Open menu" })).toHaveAttribute("aria-expanded", "false");
     await expect(page.getByRole("heading", { level: 1, name: "Plan a trip" })).toBeVisible();
 });

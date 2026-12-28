@@ -130,7 +130,7 @@ test("logout needs a CSRF token and ends the session", async (t) => {
     assert.equal((await cl.post("/logout", {}, { csrf: false })).status, 403);
     assert.match((await cl.get("/listings")).text, /Signed in as/); // still logged in
     const r = await cl.post("/logout", {});
-    assert.equal(r.location, "/");
+    assert.equal(r.location, "/listings");
     assert.equal((await cl.get("/favourites")).status, 302);
 });
 

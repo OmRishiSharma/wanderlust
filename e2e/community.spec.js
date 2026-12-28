@@ -30,7 +30,7 @@ async function register(page, prefix) {
     await page.getByLabel("Email").fill(`${name}@example.com`);
     await page.getByLabel("Password").fill(PASSWORD);
     await page.getByRole("button", { name: "Sign up" }).click();
-    await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
+    await expect(page.getByLabel("Account menu")).toBeVisible();
     return name;
 }
 async function person(browser, prefix) {
@@ -93,7 +93,7 @@ test("write with photos, follow, like, comment, report, and an admin removes it"
     await admin.getByLabel("Username").fill("admin");
     await admin.getByLabel("Password").fill(PASSWORD);
     await admin.getByRole("button", { name: "Log in" }).click();
-    await expect(admin.getByRole("button", { name: "Log out" })).toBeVisible();
+    await expect(admin.getByLabel("Account menu")).toBeVisible();
     await admin.goto("/app/admin");
     await admin.getByRole("button", { name: /reports/i }).click();
     const item = admin.getByRole("listitem").filter({ hasText: title });

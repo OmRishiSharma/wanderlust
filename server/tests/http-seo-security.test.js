@@ -40,7 +40,7 @@ test("canonical, og:url, sitemap and robots use the public https origin behind a
 
 test("every page has og:image + twitter:image (default branded image) and it's a real 1200x630 PNG", async (t) => {
     if (h.skip(t)) return;
-    for (const p of ["/", "/listings", "/login", "/signup", "/privacy"]) {
+    for (const p of ["/listings", "/login", "/signup", "/privacy"]) {
         const html = (await c.get(p, PROXY)).text;
         assert.match(html, /<meta property="og:image" content="https:\/\/wanderlust-ashy-five\.vercel\.app\/og-default\.png">/, p);
         assert.match(html, /<meta name="twitter:image" content="https:\/\/wanderlust-ashy-five\.vercel\.app\/og-default\.png">/, p);
@@ -53,13 +53,8 @@ test("every page has og:image + twitter:image (default branded image) and it's a
     assert.match((await c.get(`/listings/${listing._id}`)).text, /og:image" content="https:\/\/images\.unsplash\.com[^"]*w=1200/);
 });
 
-test("structured data: WebSite+SearchAction, LodgingBusiness (rating, offers, geo), BreadcrumbList — and it can't break out of its script tag", async (t) => {
+test("structured data: LodgingBusiness (rating, offers, geo), BreadcrumbList — and it can't break out of its script tag", async (t) => {
     if (h.skip(t)) return;
-    const home = ldBlocks((await c.get("/", PROXY)).text);
-    const site = home.find((b) => b["@type"] === "WebSite");
-    assert.equal(site.potentialAction["@type"], "SearchAction");
-    assert.equal(site.potentialAction.target.urlTemplate, "https://wanderlust-ashy-five.vercel.app/listings?q={search_term_string}");
-
     const html = (await c.get(`/listings/${listing._id}`, PROXY)).text;
     assert.ok(!/<script>alert\(1\)/.test(html), "hostile title must not inject a script");
     const blocks = ldBlocks(html);
@@ -93,7 +88,7 @@ test("noindex only on search/filter variants, not on the main list or category p
 
 test("CSP forbids inline scripts/handlers and the rendered HTML contains none", async (t) => {
     if (h.skip(t)) return;
-    const res = await c.get("/");
+    const res = await c.get("/listings");
     const csp = res.headers.get("content-security-policy");
     assert.match(csp, /script-src-attr 'none'/);
     assert.ok(!/script-src [^;]*'unsafe-inline'/.test(csp));
@@ -101,7 +96,7 @@ test("CSP forbids inline scripts/handlers and the rendered HTML contains none", 
     assert.match(csp, /frame-ancestors 'none'/);
     assert.ok(!/fonts\.googleapis|fonts\.gstatic/.test(csp), "fonts are self-hosted");
     assert.equal(res.headers.get("x-powered-by"), null);
-    for (const p of ["/", "/listings", `/listings/${listing._id}`, "/login", "/signup", "/forgot"]) {
+    for (const p of ["/listings", `/listings/${listing._id}`, "/login", "/signup", "/forgot"]) {
         const html = (await c.get(p)).text;
         assert.ok(!/\son(error|load|click|input|change|submit)\s*=/i.test(html), `inline handler on ${p}`);
         assert.ok(!/href="javascript:/i.test(html), p);
@@ -154,9 +149,6 @@ test("content is visible by default (scroll-reveal never hides it without JS)", 
     assert.match(css, /\.js \.reveal\.is-pending\s*\{[^}]*opacity:\s*0/);
     assert.match(css, /reveal-failsafe/);
     assert.match(css, /prefers-reduced-motion/);
-    const home = fs.readFileSync(path.join(__dirname, "..", "src", "views", "pages", "home.ejs"), "utf8");
-    const hero = home.slice(home.indexOf('<section class="hero">'), home.indexOf("</section>"));
-    assert.ok(!/class="[^"]*\breveal\b/.test(hero), "the hero (LCP) must not use the reveal animation");
 });
 
 test("error handler: no stack traces or internals in 5xx responses, JSON for API clients", () => {

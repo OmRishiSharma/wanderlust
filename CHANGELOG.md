@@ -1,5 +1,11 @@
 # Changelog
 
+## One home page
+
+- `/` now opens the React home page; the old stays home page is removed (stays search stays at `/listings`).
+- One header and footer for the whole site, styled by `server/public/css/shell.css`.
+- Account menu with "My trip plans" and "My bookings".
+
 ## v2.0.0 (in progress): more places
 
 - 32 more destinations (50 in total) and 31 more sample stays.

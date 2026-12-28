@@ -47,7 +47,7 @@ test("the keyboard can skip the menu, use a dialog and come back to where it was
     await page.getByLabel("Username or email").fill("demo_guest");
     await page.getByLabel("Password").fill("Wanderlust#123");
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
+    await expect(page.getByLabel("Account menu")).toBeVisible();
 
     await page.goto("/app/community");
     await page.keyboard.press("Tab");

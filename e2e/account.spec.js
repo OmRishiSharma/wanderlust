@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const { test, expect } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
-const { PASSWORD, watch } = require("./helpers");
+const { PASSWORD, watch, openAccount } = require("./helpers");
 
 test.skip(!fs.existsSync(path.join(__dirname, "..", "client", "dist", "index.html")), "run `npm run build:client` first");
 
@@ -84,6 +84,7 @@ test("edit profile and photo, then change the password", async ({ page }) => {
     await page.getByLabel("New password").fill("Changed#Pass99");
     await page.getByRole("button", { name: "Change password" }).click();
     await expect(page.getByText("Password changed.", { exact: false })).toBeVisible();
+    await openAccount(page);
     await page.getByRole("button", { name: "Log out" }).click();
     await signIn(page, name, "Changed#Pass99");
     expect(problems, problems.join("\n")).toEqual([]);
@@ -93,12 +94,14 @@ test("admin page is closed to users; an admin can add and remove a destination",
     await signIn(page, "demo_guest");
     await page.goto("/app/admin");
     await expect(page.getByText("This area is for administrators.")).toBeVisible();
+    await openAccount(page);
     await page.getByRole("button", { name: "Log out" }).click();
     await expect(page.getByRole("link", { name: "Log in" })).toBeVisible(); // signed out before moving on
     await expect(page).toHaveURL(/\/app\/?$/); // the home page, not a login that leads back to admin
 
     await signIn(page, "admin");
     const problems = watch(page);
+    await openAccount(page);
     await page.getByRole("link", { name: "Admin" }).click();
     await page.getByRole("button", { name: "Destinations" }).click();
     await page.getByRole("button", { name: "Add destination" }).click();

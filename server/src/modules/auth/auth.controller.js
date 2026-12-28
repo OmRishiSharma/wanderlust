@@ -40,7 +40,7 @@ module.exports.logout = (req, res, next) => {
     req.logout((err) => {
         if (err) return next(err);
         req.flash("success", "You've been logged out.");
-        res.redirect("/");
+        res.redirect("/listings"); // a server page, so the goodbye message is shown
     });
 };
 

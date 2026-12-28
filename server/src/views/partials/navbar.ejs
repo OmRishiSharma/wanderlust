@@ -1,18 +1,21 @@
-<header class="nav" data-nav>
-    <div class="container nav-inner">
-        <a class="brand" href="/" aria-label="Wanderlust home">
+<%# Same structure as client/src/components/navigation/NavBar.jsx: change both together. %>
+<header class="nav">
+    <div class="nav-inner">
+        <a class="brand" href="/app/" aria-label="Wanderlust home">
             <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><use href="#i-logo"/></svg>
             <span class="brand-text">Wanderlust</span>
         </a>
 
         <nav class="nav-links" id="nav-menu" aria-label="Main">
-            <% if (locals.hasClient) { %><a href="/app/" class="nav-link">Discover</a><% } %>
-            <a href="/listings" class="nav-link <%= currentPath === '/listings' ? 'is-active' : '' %>">Explore</a>
-            <% if (currentUser) { %>
-                <a href="/favourites" class="nav-link <%= currentPath === '/favourites' ? 'is-active' : '' %>">Favourites</a>
-                <a href="/trips" class="nav-link <%= currentPath === '/trips' ? 'is-active' : '' %>">Trips</a>
+            <a class="nav-link" href="/app/explore">Explore</a>
+            <a class="nav-link" href="/app/assistant">WanderAI</a>
+            <a class="nav-link" href="/app/tools">Tools</a>
+            <a class="nav-link" href="/app/community">Community</a>
+            <a class="nav-link <%= currentPath.startsWith('/listings') ? 'is-active' : '' %>" href="/listings">Stays</a>
+            <% if (!currentUser) { %>
+                <a class="nav-link nav-mobile-only" href="/login">Log in</a>
+                <a class="nav-link nav-mobile-only" href="/signup">Sign up</a>
             <% } %>
-            <a href="/listings/new" class="nav-link nav-host <%= currentPath === '/listings/new' ? 'is-active' : '' %>">Become a host</a>
         </nav>
 
         <div class="nav-actions">
@@ -38,20 +41,22 @@
                         <%- avatar(currentUser) %>
                     </summary>
                     <div class="menu-panel">
-                        <p class="menu-head">Signed in as<br><strong><%= currentUser.displayName || currentUser.username %></strong>
-                            <% if (currentUser.role === "admin") { %><span class="badge">Admin</span><% } %></p>
-                        <a href="/profile"><%- icon("user") %> Profile</a>
-                        <a href="/trips"><%- icon("suitcase") %> Your trips</a>
-                        <a href="/favourites"><%- icon("heart") %> Favourites</a>
-                        <a href="/listings/new"><%- icon("plus") %> New listing</a>
+                        <p class="menu-head">Signed in as<br><strong><%= currentUser.displayName || currentUser.username %></strong></p>
+                        <a href="/app/dashboard">Dashboard</a>
+                        <a href="/app/trips">My trip plans</a>
+                        <a href="/trips">My bookings</a>
+                        <a href="/favourites">Favourites</a>
+                        <a href="/listings/new">Become a host</a>
+                        <a href="/app/profile">Profile</a>
+                        <% if (currentUser.role === "admin") { %><a href="/app/admin">Admin</a><% } %>
                         <form action="/logout?_csrf=<%= csrfToken %>" method="post">
-                            <button type="submit"><%- icon("logout") %> Log out</button>
+                            <button type="submit">Log out</button>
                         </form>
                     </div>
                 </details>
             <% } else { %>
-                <a href="/login" class="btn btn-ghost btn-sm nav-auth">Log in</a>
-                <a href="/signup" class="btn btn-primary btn-sm nav-auth">Sign up</a>
+                <a href="/login" class="btn btn-ghost nav-auth">Log in</a>
+                <a href="/signup" class="btn btn-primary nav-auth">Sign up</a>
             <% } %>
             <button type="button" class="icon-btn nav-toggle" data-nav-toggle aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu">
                 <%- icon("menu") %>

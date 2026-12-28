@@ -30,29 +30,8 @@ async function searchVocabulary() {
 }
 
 const notFound = () => new ExpressError(404, "That listing does not exist.");
-const TOP_RATED = { avgRating: -1, reviewCount: -1, createdAt: -1, _id: -1 };
 
 const takenDuring = (stay) => BookingNight.distinct("listing", { night: { $gte: stay.checkIn, $lt: stay.checkOut } });
-
-async function homeData() {
-    const [featured, latest, categoryCounts, totals, ratingAgg] = await Promise.all([
-        Listing.find().sort(TOP_RATED).limit(6).lean(),
-        Listing.find().sort({ createdAt: -1, _id: -1 }).limit(3).lean(),
-        Listing.aggregate([{ $group: { _id: "$category", count: { $sum: 1 } } }]),
-        Listing.aggregate([{ $group: { _id: null, listings: { $sum: 1 }, countries: { $addToSet: "$country" } } }]),
-        Listing.aggregate([{ $match: { reviewCount: { $gt: 0 } } }, { $group: { _id: null, avg: { $avg: "$avgRating" } } }]),
-    ]);
-    return {
-        featured,
-        latest,
-        counts: Object.fromEntries(categoryCounts.map((x) => [x._id, x.count])),
-        stats: {
-            listings: totals[0] ? totals[0].listings : 0,
-            countries: totals[0] ? totals[0].countries.length : 0,
-            rating: ratingAgg[0] ? Math.round(ratingAgg[0].avg * 10) / 10 : null,
-        },
-    };
-}
 
 // Dates in a search hide stays that are booked on any of those nights.
 async function availabilityFilter(filter, stay) {
@@ -223,7 +202,6 @@ async function remove(id) {
 const sitemapEntries = () => Listing.find().select("updatedAt").lean();
 
 module.exports = {
-    homeData,
     availabilityFilter,
     countMatching,
     findPage,

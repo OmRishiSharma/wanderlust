@@ -216,9 +216,9 @@ test("map API returns only markers inside the bounding box", async (t) => {
     }
 });
 
-test("hero search form sends dates and guests to /listings", async (t) => {
+test("there is one home page: / opens the React app's", async (t) => {
     if (h.skip(t)) return;
-    const home = (await c.get("/")).text;
-    for (const field of ['name="checkIn"', 'name="checkOut"', 'name="guests"', 'name="q"']) assert.ok(home.includes(field), field);
-    assert.match(home, /action="\/listings" method="get" role="search"/);
+    const res = await c.get("/");
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get("location"), "/app/");
 });

@@ -97,7 +97,7 @@ test("a trip: find places, see the route, use the quicker order", async ({ page 
     await page.getByLabel("Email").fill(`${name}@example.com`);
     await page.getByLabel("Password").fill(PASSWORD);
     await page.getByRole("button", { name: "Sign up" }).click();
-    await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
+    await expect(page.getByLabel("Account menu")).toBeVisible();
 
     // a place outside the guide has nothing to map until an activity is located
     const inDays = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);

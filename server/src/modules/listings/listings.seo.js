@@ -1,21 +1,6 @@
 // schema.org structured data for listing pages.
-const { absoluteUrl, baseUrl } = require("../../utils/url");
+const { absoluteUrl } = require("../../utils/url");
 const { listingsUrl } = require("./search");
-
-function websiteJsonLd(req) {
-    const base = baseUrl(req); // no trailing slash
-    return {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        name: "Wanderlust",
-        url: `${base}/`,
-        potentialAction: {
-            "@type": "SearchAction",
-            target: { "@type": "EntryPoint", urlTemplate: `${base}/listings?q={search_term_string}` },
-            "query-input": "required name=search_term_string",
-        },
-    };
-}
 
 function listingJsonLd(req, listing, gallery) {
     const url = absoluteUrl(req, `/listings/${listing._id}`);
@@ -62,4 +47,4 @@ function listingJsonLd(req, listing, gallery) {
     return [lodging, breadcrumbs];
 }
 
-module.exports = { websiteJsonLd, listingJsonLd };
+module.exports = { listingJsonLd };

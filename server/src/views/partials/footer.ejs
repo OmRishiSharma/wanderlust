@@ -1,25 +1,25 @@
+<%# Same structure as client/src/components/layout/Footer.jsx: change both together. %>
 <footer class="footer">
-    <div class="container footer-inner">
+    <div class="footer-inner">
         <div class="footer-brand">
-            <a class="brand" href="/">
+            <a class="brand" href="/app/">
                 <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><use href="#i-logo"/></svg>
                 <span class="brand-text">Wanderlust</span>
             </a>
-            <p>Unique stays, hosted by real people, all around the world.</p>
+            <p>Discover places, plan trips, book stays.</p>
         </div>
         <nav class="footer-links" aria-label="Footer">
             <div>
-                <h2>Explore</h2>
-                <a href="/listings">All stays</a>
-                <a href="/listings?category=Beach">Beach</a>
-                <a href="/listings?category=Mountain">Mountain</a>
-                <a href="/listings?category=City">City</a>
+                <h2>Discover</h2>
+                <a href="/app/explore">Destinations</a>
+                <a href="/listings">Stays</a>
+                <a href="/app/community">Community</a>
             </div>
             <div>
-                <h2>Hosting</h2>
+                <h2>Your travel</h2>
+                <a href="/app/trips">My trip plans</a>
+                <a href="/trips">My bookings</a>
                 <a href="/listings/new">Become a host</a>
-                <a href="/trips">Your trips</a>
-                <a href="/favourites">Favourites</a>
             </div>
             <div>
                 <h2>Legal</h2>
@@ -28,7 +28,7 @@
             </div>
         </nav>
     </div>
-    <div class="container footer-bottom">
+    <div class="footer-bottom">
         <span>&copy; <%= new Date().getFullYear() %> Wanderlust. A portfolio project.</span>
         <a href="https://www.exchangerate-api.com" rel="noopener">Rates By Exchange Rate API</a>
     </div>

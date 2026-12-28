@@ -3,7 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const { test, expect } = require("@playwright/test");
-const { watch } = require("./helpers");
+const { watch, openAccount } = require("./helpers");
 
 test.skip(!fs.existsSync(path.join(__dirname, "..", "client", "dist", "index.html")), "run `npm run build:client` first");
 
@@ -24,6 +24,7 @@ test("React app: protected route, sign up, deep link, log out, log in", async ({
     await page.goto("/app/dashboard"); // a full reload keeps the session
     await expect(page.getByRole("heading", { name: `Welcome, ${name}` })).toBeVisible();
 
+    await openAccount(page);
     await page.getByRole("button", { name: "Log out" }).click();
     await page.getByRole("link", { name: "Log in" }).click();
     await page.getByLabel("Username or email").fill(name);
