@@ -29,6 +29,8 @@ test("plan with WanderAI, save the trip, then change its second day", async ({ p
     const name = `ai_${Date.now()}`;
     await page.goto("/app/assistant");
     await page.getByRole("link", { name: "Sign up" }).click(); // signed out: log in first
+    // the login form stays up for a moment after the click, and it has a "Username or email" box
+    await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
     await page.getByLabel("Username").fill(name);
     await page.getByLabel("Email").fill(`${name}@example.com`);
     await page.getByLabel("Password").fill(PASSWORD);

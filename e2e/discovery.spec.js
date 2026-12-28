@@ -52,6 +52,8 @@ test("save from a card, then review a place and delete the review", async ({ pag
     await page.getByRole("button", { name: "Save Kyoto" }).click();
     await expect(page).toHaveURL(/\/app\/login$/); // signed out: asked to log in first
     await page.getByRole("link", { name: "Sign up" }).click();
+    // the login form stays up for a moment after the click, and it has a "Username or email" box
+    await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
     const name = `trip_${Date.now()}`;
     await page.getByLabel("Username").fill(name);
     await page.getByLabel("Email").fill(`${name}@example.com`);

@@ -15,6 +15,8 @@ test("React app: protected route, sign up, deep link, log out, log in", async ({
     await expect(page).toHaveURL(/\/app\/login$/);
 
     await page.getByRole("link", { name: "Sign up" }).click();
+    // the login form stays up for a moment after the click, and it has a "Username or email" box
+    await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
     await page.getByLabel("Username").fill(name);
     await page.getByLabel("Email").fill(`${name}@example.com`);
     await page.getByLabel("Password").fill("Sup3rSecret#pw");

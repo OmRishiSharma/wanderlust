@@ -39,6 +39,8 @@ test("plan a four day trip, rearrange it, share it and print it", async ({ page,
     await page.goto("/app/destinations/manali");
     await page.getByRole("link", { name: "Create a trip" }).click();
     await page.getByRole("link", { name: "Sign up" }).click();
+    // the login form stays up for a moment after the click, and it has a "Username or email" box
+    await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
     await page.getByLabel("Username").fill(name);
     await page.getByLabel("Email").fill(`${name}@example.com`);
     await page.getByLabel("Password").fill(PASSWORD);
